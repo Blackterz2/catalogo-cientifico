@@ -25,8 +25,8 @@
 
 - [x] Entidades `AporteCientifico` y `Cientifico` con validaciones
 - [x] `AporteCientificoTest` pasando
-- [ ] Cierre: `CientificoTest` completo y pasando
-- [ ] Gate Fase 2 + commit
+- [x] Cierre: `CientificoTest` completo y pasando
+- [x] Gate Fase 2 + commit
 
 ## Fase 3: Repositorio, servicio y rendimiento
 
