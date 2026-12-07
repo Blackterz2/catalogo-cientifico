@@ -1,0 +1,115 @@
+package ui.gui;
+
+import model.AreaConocimiento;
+import model.Cientifico;
+import service.CatalogoService;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Estado de la vista master-detail independiente de Swing: mantiene el rol,
+ * los filtros, la selección y la habilitación de acciones. Es testeable en
+ * modo headless.
+ */
+public class CatalogoViewModel {
+
+    private final CatalogoService service;
+    private final CientificoTableModel tableModel = new CientificoTableModel();
+    private final List<Cientifico> todos = new ArrayList<>();
+
+    private String textoFiltro = "";
+    private AreaConocimiento areaFiltro;
+    private RolUsuario rol = RolUsuario.ADMINISTRADOR;
+    private Cientifico seleccionado;
+
+    public CatalogoViewModel(CatalogoService service) {
+        this.service = service;
+        recargar();
+    }
+
+    public void recargar() {
+        todos.clear();
+        todos.addAll(service.listarTodos());
+        aplicarFiltros();
+    }
+
+    public void setTextoFiltro(String texto) {
+        this.textoFiltro = texto == null ? "" : texto.trim();
+        aplicarFiltros();
+    }
+
+    public void setAreaFiltro(AreaConocimiento area) {
+        this.areaFiltro = area;
+        aplicarFiltros();
+    }
+
+    public void setRol(RolUsuario rol) {
+        this.rol = rol == null ? RolUsuario.INVESTIGADOR : rol;
+    }
+
+    public void seleccionar(int fila) {
+        this.seleccionado = (fila >= 0 && fila < tableModel.getRowCount())
+                ? tableModel.getCientificoAt(fila)
+                : null;
+    }
+
+    private void aplicarFiltros() {
+        String consulta = textoFiltro.toLowerCase(Locale.ROOT);
+        List<Cientifico> visibles = todos.stream()
+                .filter(c -> consulta.isEmpty()
+                        || c.getNombreCompleto().toLowerCase(Locale.ROOT).contains(consulta))
+                .filter(c -> areaFiltro == null || c.getAreaPrincipal() == areaFiltro)
+                .toList();
+        tableModel.setCientificos(visibles);
+        if (seleccionado != null && !visibles.contains(seleccionado)) {
+            seleccionado = null;
+        }
+    }
+
+    public CientificoTableModel getTableModel() {
+        return tableModel;
+    }
+
+    public RolUsuario getRol() {
+        return rol;
+    }
+
+    public Cientifico getSeleccionado() {
+        return seleccionado;
+    }
+
+    public int total() {
+        return todos.size();
+    }
+
+    public int visibles() {
+        return tableModel.getRowCount();
+    }
+
+    public boolean puedeCrear() {
+        return rol.permiteEscritura();
+    }
+
+    public boolean puedeActualizar() {
+        return rol.permiteEscritura() && seleccionado != null;
+    }
+
+    public boolean puedeEliminar() {
+        return rol.permiteEscritura() && seleccionado != null;
+    }
+
+    public boolean puedeAgregarAporte() {
+        return rol.permiteEscritura() && seleccionado != null;
+    }
+
+    public boolean puedeRemoverAporte() {
+        return rol.permiteEscritura() && seleccionado != null
+                && !seleccionado.getAportes().isEmpty();
+    }
+
+    public boolean puedeExportar() {
+        return seleccionado != null;
+    }
+}
