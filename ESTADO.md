@@ -57,9 +57,9 @@
 - [x] Corrección F1: persistir aportes desde `CatalogoService` (`repositorio.guardar`)
 - [x] Corrección F2: validar aportes nulos/duplicados en el constructor de `Cientifico`
 - [x] Corrección F3: `CientificoNoEncontradoException` al remover un aporte inexistente
-- [ ] Re-juicio del delta (ronda 2)
-- [ ] `PLAN_EJECUTADO.md` + commit final de documentación
-- [ ] Regresión final completa
+- [x] Re-juicio del delta (ronda 2): ambos jueces sin hallazgos → APPROVED
+- [x] `PLAN_EJECUTADO.md` + commit final de documentación
+- [x] Regresión final completa: 76 tests, 0 fallos, benchmark 52 ms
 
 ---
 
