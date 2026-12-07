@@ -52,8 +52,10 @@ public class ExportadorFicha {
 
     private static String generarTexto(Cientifico cientifico) {
         StringBuilder sb = new StringBuilder();
-        sb.append("FICHA CIENTÍFICA\n")
-                .append("================\n")
+        sb.append("========================================\n")
+                .append("            FICHA CIENTÍFICA\n")
+                .append("========================================\n")
+                .append("[ DATOS BIOGRÁFICOS ]\n")
                 .append("ID: ").append(cientifico.getId()).append('\n')
                 .append("Nombre: ").append(cientifico.getNombreCompleto()).append('\n')
                 .append("Nacionalidad: ").append(cientifico.getNacionalidad()).append('\n')
@@ -61,14 +63,24 @@ public class ExportadorFicha {
                 .append("Defunción: ")
                 .append(cientifico.getFechaDefuncion() == null ? "N/A" : cientifico.getFechaDefuncion())
                 .append('\n')
-                .append("Área: ").append(cientifico.getAreaPrincipal()).append('\n')
                 .append("Síntesis: ").append(cientifico.getSintesisBiografica()).append('\n')
-                .append("Aportes (").append(cientifico.getAportes().size()).append("):\n");
-        for (AporteCientifico aporte : cientifico.getAportes()) {
-            sb.append("  - [").append(aporte.getTipo()).append("] ").append(aporte.getTitulo())
-                    .append(" (").append(aporte.getAnio()).append(")\n")
-                    .append("    ").append(aporte.getDescripcion()).append('\n');
+                .append('\n')
+                .append("[ ÁREA DE CONOCIMIENTO ]\n")
+                .append("Área principal: ").append(cientifico.getAreaPrincipal()).append('\n')
+                .append('\n')
+                .append("[ APORTES CIENTÍFICOS ] (").append(cientifico.getAportes().size())
+                .append(")\n");
+        if (cientifico.getAportes().isEmpty()) {
+            sb.append("  (sin aportes registrados)\n");
+        } else {
+            for (int i = 0; i < cientifico.getAportes().size(); i++) {
+                AporteCientifico aporte = cientifico.getAportes().get(i);
+                sb.append(String.format("  %d. [%s] %s (%d)\n", i + 1, aporte.getTipo(),
+                        aporte.getTitulo(), aporte.getAnio()));
+                sb.append("     ").append(aporte.getDescripcion()).append('\n');
+            }
         }
+        sb.append("========================================\n");
         return sb.toString();
     }
 }

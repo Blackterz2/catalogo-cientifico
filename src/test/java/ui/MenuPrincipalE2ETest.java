@@ -146,6 +146,27 @@ class MenuPrincipalE2ETest {
     }
 
     @Test
+    void flujoAdministrador_listadoLargoSePagina() {
+        CatalogoService service = nuevoServicio();
+        for (int i = 1; i <= 12; i++) {
+            service.registrar(new Cientifico("id-" + i, "Científico " + i, "Nacionalidad",
+                    LocalDate.of(1900, 1, 1), null, AreaConocimiento.OTRA, "Síntesis " + i, List.of()));
+        }
+
+        String salida = ejecutar("""
+                1
+                2
+                n
+                s
+                0
+                0
+                """, service, new ExportadorFicha(), () -> "respaldo");
+
+        assertTrue(salida.contains("Página 1 de 2 | Total: 12"));
+        assertTrue(salida.contains("Página 2 de 2"));
+    }
+
+    @Test
     void entradaNoNumerica_oOpcionFueraDeRango_noRompenElBucle() {
         CatalogoService service = nuevoServicio();
 

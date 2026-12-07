@@ -40,7 +40,7 @@ public class MenuPrincipal {
                 case 1 -> new MenuAdministrador(service, respaldo, consola).iniciar();
                 case 2 -> new MenuInvestigador(service, exportador, consola).iniciar();
                 case 0 -> salir = true;
-                default -> consola.imprimir("Opción inválida.");
+                default -> consola.aviso("Opción inválida.");
             }
         }
         consola.imprimir("Hasta luego.");

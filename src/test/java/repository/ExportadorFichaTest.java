@@ -29,7 +29,10 @@ class ExportadorFichaTest {
         assertTrue(Files.exists(txt), "debe existir la ficha .txt");
         assertTrue(Files.exists(json), "debe existir la ficha .json");
 
-        String contenido = Files.readString(txt);
+        String contenido = Files.readString(txt, java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(contenido.contains("FICHA CIENTÍFICA"));
+        assertTrue(contenido.contains("[ DATOS BIOGRÁFICOS ]"));
+        assertTrue(contenido.contains("[ APORTES CIENTÍFICOS ]"));
         assertTrue(contenido.contains("Albert Einstein"));
         assertTrue(contenido.contains("Física"));
         assertTrue(contenido.contains("Teoría de la Relatividad"));

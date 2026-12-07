@@ -8,6 +8,7 @@ import model.TipoAporte;
 import service.CatalogoService;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -31,7 +32,7 @@ public class MenuAdministrador {
         boolean volver = false;
         while (!volver) {
             consola.imprimir("");
-            consola.imprimir("--- Administrador ---");
+            consola.imprimir("=== MODO ADMINISTRADOR ===");
             consola.imprimir("1. Registrar científico");
             consola.imprimir("2. Listar científicos");
             consola.imprimir("3. Actualizar científico");
@@ -53,7 +54,7 @@ public class MenuAdministrador {
                 case 6 -> removerAporte();
                 case 7 -> consola.imprimir(respaldo.get());
                 case 0 -> volver = true;
-                default -> consola.imprimir("Opción inválida.");
+                default -> consola.aviso("Opción inválida.");
             }
         }
     }
@@ -86,22 +87,16 @@ public class MenuAdministrador {
             Cientifico cientifico = new Cientifico(nombre, nacionalidad, nacimiento, defuncion,
                     area, sintesis);
             service.registrar(cientifico);
-            consola.imprimir("Científico registrado: " + cientifico.getNombreCompleto()
+            consola.ok("Científico registrado: " + cientifico.getNombreCompleto()
                     + " (ID: " + cientifico.getId() + ")");
         } catch (CatalogoException e) {
-            consola.imprimir("Error: " + e.getMessage());
+            consola.error(e.getMessage());
         }
     }
 
     private void listar() {
-        List<Cientifico> todos = service.listarTodos();
-        if (todos.isEmpty()) {
-            consola.imprimir("No hay científicos registrados.");
-            return;
-        }
-        for (Cientifico cientifico : todos) {
-            consola.imprimir(VistaConsola.resumen(cientifico));
-        }
+        Paginador.mostrar(consola, VistaConsola.encabezadoCientificos(),
+                service.listarTodos().stream().map(VistaConsola::filaCientifico).toList());
     }
 
     private void actualizar() {
@@ -138,14 +133,14 @@ public class MenuAdministrador {
             }
 
             if (!consola.confirmar("¿Guardar los cambios de " + actual.getNombreCompleto() + "?")) {
-                consola.imprimir("Operación cancelada.");
+                consola.aviso("Operación cancelada.");
                 return;
             }
             service.actualizar(new Cientifico(id, nombre, nacionalidad, nacimiento, defuncion,
                     area, sintesis, actual.getAportes()));
-            consola.imprimir("Científico actualizado.");
+            consola.ok("Científico actualizado.");
         } catch (CatalogoException e) {
-            consola.imprimir("Error: " + e.getMessage());
+            consola.error(e.getMessage());
         }
     }
 
@@ -157,13 +152,13 @@ public class MenuAdministrador {
         try {
             Cientifico cientifico = service.obtenerPorId(id);
             if (!consola.confirmar("¿Eliminar a " + cientifico.getNombreCompleto() + "?")) {
-                consola.imprimir("Operación cancelada.");
+                consola.aviso("Operación cancelada.");
                 return;
             }
             service.eliminar(id);
-            consola.imprimir("Científico eliminado.");
+            consola.ok("Científico eliminado.");
         } catch (CatalogoException e) {
-            consola.imprimir("Error: " + e.getMessage());
+            consola.error(e.getMessage());
         }
     }
 
@@ -193,9 +188,9 @@ public class MenuAdministrador {
             }
 
             service.agregarAporte(id, new AporteCientifico(titulo, descripcion, anio, tipo));
-            consola.imprimir("Aporte agregado.");
+            consola.ok("Aporte agregado.");
         } catch (CatalogoException e) {
-            consola.imprimir("Error: " + e.getMessage());
+            consola.error(e.getMessage());
         }
     }
 
@@ -207,30 +202,32 @@ public class MenuAdministrador {
         try {
             Cientifico cientifico = service.obtenerPorId(id);
             if (cientifico.getAportes().isEmpty()) {
-                consola.imprimir("El científico no tiene aportes.");
+                consola.aviso("El científico no tiene aportes.");
                 return;
             }
-            consola.imprimir("Aportes de " + cientifico.getNombreCompleto() + ":");
+            List<String> filas = new ArrayList<>();
             for (int i = 0; i < cientifico.getAportes().size(); i++) {
-                consola.imprimir((i + 1) + ". " + VistaConsola.aporte(cientifico.getAportes().get(i)));
+                filas.add(VistaConsola.filaAporte(i + 1, cientifico.getAportes().get(i)));
             }
+            Paginador.mostrar(consola, VistaConsola.encabezadoAportes(), filas);
+
             Integer opcion = consola.leerEntero("Número de aporte a remover: ");
             if (opcion == null) {
                 return;
             }
             if (opcion < 1 || opcion > cientifico.getAportes().size()) {
-                consola.imprimir("Opción fuera de rango.");
+                consola.aviso("Opción fuera de rango.");
                 return;
             }
             AporteCientifico aporte = cientifico.getAportes().get(opcion - 1);
             if (!consola.confirmar("¿Remover el aporte \"" + aporte.getTitulo() + "\"?")) {
-                consola.imprimir("Operación cancelada.");
+                consola.aviso("Operación cancelada.");
                 return;
             }
             service.removerAporte(id, aporte.getId());
-            consola.imprimir("Aporte eliminado.");
+            consola.ok("Aporte eliminado.");
         } catch (CatalogoException e) {
-            consola.imprimir("Error: " + e.getMessage());
+            consola.error(e.getMessage());
         }
     }
 }

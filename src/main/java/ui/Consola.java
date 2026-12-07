@@ -12,19 +12,50 @@ import java.util.Scanner;
  * numéricas se informan y se vuelven a pedir sin romper el bucle. Al agotarse
  * la entrada (EOF) los métodos devuelven {@code null} para que los menús
  * terminen limpiamente.
+ *
+ * <p>Los colores ANSI quedan encapsulados tras {@code ansiHabilitado}, que solo
+ * se activa cuando la salida es la consola interactiva real: en pruebas (o al
+ * inyectar un {@code PrintStream}) el modo queda desactivado por defecto.</p>
  */
 public class Consola {
 
+    private static final String RESET = "\u001B[0m";
+    private static final String VERDE = "\u001B[32m";
+    private static final String ROJO = "\u001B[31m";
+    private static final String AMARILLO = "\u001B[33m";
+
     private final Scanner scanner;
     private final PrintStream out;
+    private final boolean ansiHabilitado;
 
     public Consola(InputStream in, PrintStream out) {
+        this(in, out, out == System.out && System.console() != null);
+    }
+
+    Consola(InputStream in, PrintStream out, boolean ansiHabilitado) {
         this.scanner = new Scanner(in, StandardCharsets.UTF_8);
         this.out = out;
+        this.ansiHabilitado = ansiHabilitado;
     }
 
     public void imprimir(String texto) {
         out.println(texto);
+    }
+
+    public void ok(String mensaje) {
+        imprimir(prefijo("[OK]", VERDE) + " " + mensaje);
+    }
+
+    public void error(String mensaje) {
+        imprimir(prefijo("[ERROR]", ROJO) + " " + mensaje);
+    }
+
+    public void aviso(String mensaje) {
+        imprimir(prefijo("[AVISO]", AMARILLO) + " " + mensaje);
+    }
+
+    private String prefijo(String texto, String color) {
+        return ansiHabilitado ? color + texto + RESET : texto;
     }
 
     public String leerTexto(String mensaje) {
@@ -45,7 +76,7 @@ public class Consola {
             if (!valor.isEmpty()) {
                 return valor;
             }
-            imprimir("El valor no puede estar vacío.");
+            aviso("El valor no puede estar vacío.");
         }
     }
 
@@ -58,7 +89,7 @@ public class Consola {
             try {
                 return Integer.parseInt(valor);
             } catch (NumberFormatException e) {
-                imprimir("Entrada inválida: se esperaba un número entero.");
+                aviso("Entrada inválida: se esperaba un número entero.");
             }
         }
     }
@@ -73,13 +104,13 @@ public class Consola {
                 if (!obligatoria) {
                     return null;
                 }
-                imprimir("La fecha es obligatoria (formato yyyy-MM-dd).");
+                aviso("La fecha es obligatoria (formato yyyy-MM-dd).");
                 continue;
             }
             try {
                 return LocalDate.parse(valor);
             } catch (DateTimeParseException e) {
-                imprimir("Fecha inválida. Use el formato yyyy-MM-dd.");
+                aviso("Fecha inválida. Use el formato yyyy-MM-dd.");
             }
         }
     }
@@ -96,7 +127,7 @@ public class Consola {
             if (valor.equalsIgnoreCase("n")) {
                 return false;
             }
-            imprimir("Responda S o N.");
+            aviso("Responda S o N.");
         }
     }
 
@@ -113,7 +144,7 @@ public class Consola {
             if (opcion >= 1 && opcion <= valores.length) {
                 return valores[opcion - 1];
             }
-            imprimir("Opción fuera de rango.");
+            aviso("Opción fuera de rango.");
         }
     }
 }

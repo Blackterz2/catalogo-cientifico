@@ -32,7 +32,7 @@ public class MenuInvestigador {
         boolean volver = false;
         while (!volver) {
             consola.imprimir("");
-            consola.imprimir("--- Investigador ---");
+            consola.imprimir("=== MODO INVESTIGADOR ===");
             consola.imprimir("1. Buscar por texto");
             consola.imprimir("2. Filtrar por área");
             consola.imprimir("3. Filtrar por tipo de aporte");
@@ -50,7 +50,7 @@ public class MenuInvestigador {
                 case 4 -> filtrarPorRangoFechas();
                 case 5 -> exportarFicha();
                 case 0 -> volver = true;
-                default -> consola.imprimir("Opción inválida.");
+                default -> consola.aviso("Opción inválida.");
             }
         }
     }
@@ -91,7 +91,7 @@ public class MenuInvestigador {
         try {
             mostrar(service.filtrarPorRangoFechas(desde, hasta));
         } catch (CatalogoException e) {
-            consola.imprimir("Error: " + e.getMessage());
+            consola.error(e.getMessage());
         }
     }
 
@@ -108,22 +108,17 @@ public class MenuInvestigador {
             Path destino = directorio.isBlank() ? Path.of("fichas") : Path.of(directorio);
             Cientifico cientifico = service.obtenerPorId(id);
             List<Path> generados = exportador.exportar(cientifico, destino);
-            consola.imprimir("Ficha exportada:");
+            consola.ok("Ficha exportada:");
             for (Path ruta : generados) {
                 consola.imprimir(" - " + ruta.toAbsolutePath());
             }
         } catch (CatalogoException | InvalidPathException e) {
-            consola.imprimir("Error: " + e.getMessage());
+            consola.error(e.getMessage());
         }
     }
 
     private void mostrar(List<Cientifico> cientificos) {
-        if (cientificos.isEmpty()) {
-            consola.imprimir("Sin resultados.");
-            return;
-        }
-        for (Cientifico cientifico : cientificos) {
-            consola.imprimir(VistaConsola.resumen(cientifico));
-        }
+        Paginador.mostrar(consola, VistaConsola.encabezadoCientificos(),
+                cientificos.stream().map(VistaConsola::filaCientifico).toList());
     }
 }
