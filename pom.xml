@@ -18,6 +18,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jackson.version>2.23.0</jackson.version>
         <junit.version>5.10.2</junit.version>
+        <flatlaf.version>3.8</flatlaf.version>
     </properties>
 
     <dependencies>
@@ -31,6 +32,13 @@
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
             <version>${jackson.version}</version>
+        </dependency>
+
+        <!-- Look and feel moderno para la interfaz Swing -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>${flatlaf.version}</version>
         </dependency>
 
         <!-- Testing -->
