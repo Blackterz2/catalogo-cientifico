@@ -33,16 +33,16 @@
 - [x] `repository.CientificoRepository` + implementación en memoria
 - [x] `service.CatalogoService` (CRUD, aportes, `IdDuplicadoException`, `CientificoNoEncontradoException`)
 - [x] Búsqueda por texto case-insensitive, filtro por área, por tipo de aporte y por rango de fechas
-- [x] `CatalogoServiceTest` con benchmark de 10.000 registros < 200 ms (medido: 71 ms)
+- [x] `CatalogoServiceTest` con benchmark de 10.000 registros < 200 ms (medido: 47 ms)
 - [x] Gate Fase 3 + commit
 
 ## Fase 4: Persistencia JSON y exportación
 
-- [ ] Repositorio JSON con Jackson (`JavaTimeModule`) y carga automática
-- [ ] Guardado ante cambios
-- [ ] `ExportadorFicha` (.txt y .json)
-- [ ] Pruebas round-trip y de exportación con `@TempDir`
-- [ ] Gate Fase 4 + commit
+- [x] Repositorio JSON con Jackson (`JavaTimeModule`) y carga automática
+- [x] Guardado ante cambios
+- [x] `ExportadorFicha` (.txt y .json)
+- [x] Pruebas round-trip y de exportación con `@TempDir`
+- [x] Gate Fase 4 + commit
 
 ## Fase 5: Interfaz de consola y end-to-end
 
