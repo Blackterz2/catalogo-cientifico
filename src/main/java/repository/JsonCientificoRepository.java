@@ -8,6 +8,9 @@ import model.Cientifico;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -62,6 +65,30 @@ public class JsonCientificoRepository implements CientificoRepository {
     public void eliminarPorId(String id) {
         if (cientificos.remove(id) != null) {
             persistir();
+        }
+    }
+
+    /**
+     * Copia el archivo de catálogo actual a {@code directorio} con un nombre
+     * fechado.
+     *
+     * @return la ruta del respaldo generado
+     */
+    public Path respaldar(Path directorio) {
+        if (directorio == null) {
+            throw new CatalogoException("El directorio de respaldo no puede ser nulo");
+        }
+        if (!Files.exists(archivo)) {
+            throw new CatalogoException("No hay catálogo guardado para respaldar: " + archivo);
+        }
+        try {
+            Files.createDirectories(directorio);
+            Path destino = directorio.resolve("catalogo-" + LocalDateTime.now()
+                    .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS")) + ".json");
+            Files.copy(archivo, destino, StandardCopyOption.REPLACE_EXISTING);
+            return destino;
+        } catch (IOException e) {
+            throw new CatalogoException("No se pudo respaldar el catálogo JSON", e);
         }
     }
 

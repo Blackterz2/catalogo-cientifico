@@ -77,4 +77,26 @@ class JsonCientificoRepositoryTest {
 
         assertThrows(CatalogoException.class, () -> new JsonCientificoRepository(archivo()));
     }
+
+    @Test
+    void respaldar_copiaElCatalogoEnElDirectorioIndicado() {
+        JsonCientificoRepository repositorio = new JsonCientificoRepository(archivo());
+        repositorio.guardar(TestFixtures.einstein());
+        Path directorioRespaldo = tempDir.resolve("backup");
+
+        Path respaldo = repositorio.respaldar(directorioRespaldo);
+
+        assertTrue(Files.exists(respaldo));
+        assertEquals(directorioRespaldo, respaldo.getParent());
+        JsonCientificoRepository desdeRespaldo = new JsonCientificoRepository(respaldo);
+        TestFixtures.assertCientificoIgual(TestFixtures.einstein(),
+                desdeRespaldo.buscarPorId("cientifico-1").orElseThrow());
+    }
+
+    @Test
+    void respaldar_sinCatalogoGuardado_lanzaCatalogoException() {
+        JsonCientificoRepository repositorio = new JsonCientificoRepository(archivo());
+
+        assertThrows(CatalogoException.class, () -> repositorio.respaldar(tempDir.resolve("backup")));
+    }
 }

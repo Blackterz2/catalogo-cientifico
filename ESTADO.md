@@ -46,10 +46,10 @@
 
 ## Fase 5: Interfaz de consola y end-to-end
 
-- [ ] `ui.Main`, `ui.MenuAdministrador`, `ui.MenuInvestigador`
-- [ ] Captura segura de entradas y confirmación `S/N`
-- [ ] Pruebas end-to-end con `ByteArrayInputStream` / `ByteArrayOutputStream`
-- [ ] Gate Fase 5 (`mvn test -q` + `mvn compile -q`) + commit
+- [x] `ui.Main`, `ui.MenuAdministrador`, `ui.MenuInvestigador`
+- [x] Captura segura de entradas y confirmación `S/N`
+- [x] Pruebas end-to-end con `ByteArrayInputStream` / `ByteArrayOutputStream`
+- [x] Gate Fase 5 (`mvn test -q` + `mvn compile -q`) + commit
 
 ## Cierre
 
