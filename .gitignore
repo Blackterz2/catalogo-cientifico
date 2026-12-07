@@ -30,3 +30,6 @@ catalogo.json
 # Backup
 *~
 *.bak
+
+# Configuración local del agente (skills internas)
+.opencode/
