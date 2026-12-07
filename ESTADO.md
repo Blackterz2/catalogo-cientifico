@@ -30,11 +30,11 @@
 
 ## Fase 3: Repositorio, servicio y rendimiento
 
-- [ ] `repository.CientificoRepository` + implementación en memoria
-- [ ] `service.CatalogoService` (CRUD, aportes, `IdDuplicadoException`, `CientificoNoEncontradoException`)
-- [ ] Búsqueda por texto case-insensitive, filtro por área, por tipo de aporte y por rango de fechas
-- [ ] `CatalogoServiceTest` con benchmark de 10.000 registros < 200 ms
-- [ ] Gate Fase 3 + commit
+- [x] `repository.CientificoRepository` + implementación en memoria
+- [x] `service.CatalogoService` (CRUD, aportes, `IdDuplicadoException`, `CientificoNoEncontradoException`)
+- [x] Búsqueda por texto case-insensitive, filtro por área, por tipo de aporte y por rango de fechas
+- [x] `CatalogoServiceTest` con benchmark de 10.000 registros < 200 ms (medido: 71 ms)
+- [x] Gate Fase 3 + commit
 
 ## Fase 4: Persistencia JSON y exportación
 
