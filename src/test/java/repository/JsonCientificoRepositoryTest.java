@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -76,6 +77,44 @@ class JsonCientificoRepositoryTest {
         Files.writeString(archivo(), "{ esto no es json valido");
 
         assertThrows(CatalogoException.class, () -> new JsonCientificoRepository(archivo()));
+    }
+
+    @Test
+    void cargar_conRegistroNulo_lanzaCatalogoException() throws IOException {
+        Files.writeString(archivo(), "[null]");
+
+        assertThrows(CatalogoException.class, () -> new JsonCientificoRepository(archivo()));
+    }
+
+    @Test
+    void cargar_conJsonNull_lanzaCatalogoException() throws IOException {
+        Files.writeString(archivo(), "null");
+
+        assertThrows(CatalogoException.class, () -> new JsonCientificoRepository(archivo()));
+    }
+
+    @Test
+    void cargar_conIdsDuplicados_lanzaCatalogoException() throws IOException {
+        Cientifico einstein = TestFixtures.einstein();
+        MapperFactory.crear().writeValue(archivo().toFile(), List.of(einstein, einstein));
+
+        assertThrows(CatalogoException.class, () -> new JsonCientificoRepository(archivo()));
+    }
+
+    @Test
+    void guardar_siFallaLaEscrituraTemporal_noCorrompeElCatalogoExistente() throws IOException {
+        JsonCientificoRepository repositorio = new JsonCientificoRepository(archivo());
+        repositorio.guardar(TestFixtures.einstein());
+        Path temporal = archivo().resolveSibling(archivo().getFileName() + ".tmp");
+        Files.createDirectory(temporal);
+
+        assertThrows(CatalogoException.class, () -> repositorio.guardar(TestFixtures.curie()));
+
+        JsonCientificoRepository recargado = new JsonCientificoRepository(archivo());
+        assertEquals(1, recargado.listarTodos().size());
+        TestFixtures.assertCientificoIgual(TestFixtures.einstein(),
+                recargado.buscarPorId("cientifico-1").orElseThrow());
+        assertTrue(recargado.buscarPorId("cientifico-2").isEmpty());
     }
 
     @Test

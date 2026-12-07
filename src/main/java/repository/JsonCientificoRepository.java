@@ -6,6 +6,7 @@ import exception.CatalogoException;
 import model.Cientifico;
 
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -100,7 +101,17 @@ public class JsonCientificoRepository implements CientificoRepository {
             List<Cientifico> lista = mapper.readValue(archivo.toFile(),
                     new TypeReference<List<Cientifico>>() {
                     });
+            if (lista == null) {
+                throw new CatalogoException("El catálogo JSON no contiene una lista válida: " + archivo);
+            }
             for (Cientifico cientifico : lista) {
+                if (cientifico == null) {
+                    throw new CatalogoException("El catálogo JSON contiene un registro nulo: " + archivo);
+                }
+                if (cientificos.containsKey(cientifico.getId())) {
+                    throw new CatalogoException(
+                            "El catálogo JSON contiene IDs duplicados: " + cientifico.getId());
+                }
                 cientificos.put(cientifico.getId(), cientifico);
             }
         } catch (IOException e) {
@@ -109,13 +120,20 @@ public class JsonCientificoRepository implements CientificoRepository {
     }
 
     private void persistir() {
+        Path temporal = archivo.resolveSibling(archivo.getFileName() + ".tmp");
         try {
             Path padre = archivo.toAbsolutePath().getParent();
             if (padre != null) {
                 Files.createDirectories(padre);
             }
             mapper.writerWithDefaultPrettyPrinter()
-                    .writeValue(archivo.toFile(), new ArrayList<>(cientificos.values()));
+                    .writeValue(temporal.toFile(), new ArrayList<>(cientificos.values()));
+            try {
+                Files.move(temporal, archivo, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporal, archivo, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             throw new CatalogoException("No se pudo guardar el catálogo JSON: " + archivo, e);
         }

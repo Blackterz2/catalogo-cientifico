@@ -40,6 +40,21 @@ class ExportadorFichaTest {
     }
 
     @Test
+    void exportar_escribeElTxtEnUtf8_conTildesYEnie() throws IOException {
+        Cientifico cientifico = new Cientifico("cientifico-3", "José Muñoz", "Española",
+                java.time.LocalDate.of(1950, 5, 20), null, model.AreaConocimiento.FISICA,
+                "Investigación sobre física cuántica.", List.of());
+
+        List<Path> generados = new ExportadorFicha().exportar(cientifico, tempDir);
+
+        Path txt = generados.get(0);
+        String contenido = Files.readString(txt, java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(contenido.contains("José Muñoz"));
+        assertTrue(contenido.contains("Española"));
+        assertTrue(contenido.contains("cuántica"));
+    }
+
+    @Test
     void exportar_cientificoNulo_lanzaCatalogoException() {
         assertThrows(exception.CatalogoException.class,
                 () -> new ExportadorFicha().exportar(null, tempDir));

@@ -137,6 +137,10 @@ public class MenuAdministrador {
                 return;
             }
 
+            if (!consola.confirmar("¿Guardar los cambios de " + actual.getNombreCompleto() + "?")) {
+                consola.imprimir("Operación cancelada.");
+                return;
+            }
             service.actualizar(new Cientifico(id, nombre, nacionalidad, nacimiento, defuncion,
                     area, sintesis, actual.getAportes()));
             consola.imprimir("Científico actualizado.");

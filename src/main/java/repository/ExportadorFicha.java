@@ -6,6 +6,7 @@ import model.AporteCientifico;
 import model.Cientifico;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -37,7 +38,7 @@ public class ExportadorFicha {
             String base = "ficha-" + sanitizar(cientifico.getId());
             Path txt = directorio.resolve(base + ".txt");
             Path json = directorio.resolve(base + ".json");
-            Files.writeString(txt, generarTexto(cientifico));
+            Files.writeString(txt, generarTexto(cientifico), StandardCharsets.UTF_8);
             mapper.writerWithDefaultPrettyPrinter().writeValue(json.toFile(), cientifico);
             return List.of(txt, json);
         } catch (IOException e) {

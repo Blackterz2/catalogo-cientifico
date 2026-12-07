@@ -98,6 +98,54 @@ class MenuPrincipalE2ETest {
     }
 
     @Test
+    void flujoAdministrador_actualizarConConfirmacionS_guardaCambios() {
+        CatalogoService service = nuevoServicio();
+        service.registrar(cientificoBase());
+
+        String salida = ejecutar("""
+                1
+                3
+                cientifico-1
+                Albert Einstein II
+                Alemana
+                1879-03-14
+
+                1
+                Síntesis actualizada.
+                S
+                0
+                0
+                """, service, new ExportadorFicha(), () -> "respaldo");
+
+        assertEquals("Albert Einstein II", service.obtenerPorId("cientifico-1").getNombreCompleto());
+        assertTrue(salida.contains("actualizado"));
+    }
+
+    @Test
+    void flujoAdministrador_actualizarConCancelacionN_noGuardaCambios() {
+        CatalogoService service = nuevoServicio();
+        service.registrar(cientificoBase());
+
+        String salida = ejecutar("""
+                1
+                3
+                cientifico-1
+                Albert Einstein II
+                Alemana
+                1879-03-14
+
+                1
+                Síntesis actualizada.
+                N
+                0
+                0
+                """, service, new ExportadorFicha(), () -> "respaldo");
+
+        assertEquals("Albert Einstein", service.obtenerPorId("cientifico-1").getNombreCompleto());
+        assertTrue(salida.contains("cancelada"));
+    }
+
+    @Test
     void entradaNoNumerica_oOpcionFueraDeRango_noRompenElBucle() {
         CatalogoService service = nuevoServicio();
 

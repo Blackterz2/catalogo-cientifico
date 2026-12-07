@@ -1,7 +1,7 @@
 # Plan Ejecutado — Catálogo Biográfico Científico
 
 **Fecha de cierre:** 2026-12-06
-**Repositorio:** `C:\Users\black\Documents\catalogo-cientifico`
+**Repositorio:** raíz del proyecto `catalogo-cientifico`
 **Resultado:** todas las fases (0–5) completadas, auditoría adversarial aprobada.
 
 ---
