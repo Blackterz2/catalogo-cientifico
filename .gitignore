@@ -1,0 +1,32 @@
+# Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Herramientas locales de build (Maven embebido)
+apache-maven-3.9.9/
+maven.zip
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Application data
+catalogo.json
+*.log
+
+# Backup
+*~
+*.bak
