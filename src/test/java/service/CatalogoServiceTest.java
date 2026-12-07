@@ -155,6 +155,14 @@ class CatalogoServiceTest {
     }
 
     @Test
+    void removerAporte_aporteInexistente_lanzaCientificoNoEncontradoException() {
+        CatalogoService service = servicioConUnCientifico();
+
+        assertThrows(CientificoNoEncontradoException.class,
+                () -> service.removerAporte("id-1", "no-existe"));
+    }
+
+    @Test
     void buscarPorTexto_ignoraMayusculasYCoincideParcialmente() {
         CatalogoService service = new CatalogoService(new InMemoryCientificoRepository());
         service.registrar(cientifico("id-1", "Marie Curie", AreaConocimiento.QUIMICA, NACIMIENTO));

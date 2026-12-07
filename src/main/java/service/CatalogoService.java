@@ -71,11 +71,13 @@ public class CatalogoService {
     public void agregarAporte(String cientificoId, AporteCientifico aporte) {
         Cientifico cientifico = obtenerPorId(cientificoId);
         cientifico.agregarAporte(aporte);
+        repositorio.guardar(cientifico);
     }
 
     public void removerAporte(String cientificoId, String aporteId) {
         Cientifico cientifico = obtenerPorId(cientificoId);
         cientifico.removerAporte(aporteId);
+        repositorio.guardar(cientifico);
     }
 
     /**

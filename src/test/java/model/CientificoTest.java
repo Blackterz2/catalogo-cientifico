@@ -121,6 +121,26 @@ class CientificoTest {
     }
 
     @Test
+    void constructor_aportesDuplicadosPorId_lanzaValidacionException() {
+        AporteCientifico aporte = aporteConId("aporte-1");
+        List<AporteCientifico> duplicados = new ArrayList<>(List.of(aporte, aporte));
+
+        assertThrows(ValidacionException.class, () ->
+                new Cientifico("id-1", "Nombre", "Nacionalidad", NACIMIENTO, null,
+                        AreaConocimiento.FISICA, "Síntesis", duplicados));
+    }
+
+    @Test
+    void constructor_aportesConElementoNulo_lanzaValidacionException() {
+        List<AporteCientifico> conNulo = new ArrayList<>();
+        conNulo.add(null);
+
+        assertThrows(ValidacionException.class, () ->
+                new Cientifico("id-1", "Nombre", "Nacionalidad", NACIMIENTO, null,
+                        AreaConocimiento.FISICA, "Síntesis", conNulo));
+    }
+
+    @Test
     void getAportes_esInmutableHaciaFuera() {
         Cientifico cientifico = cientificoValido();
 
@@ -176,10 +196,11 @@ class CientificoTest {
     }
 
     @Test
-    void removerAporte_inexistente_lanzaValidacionException() {
+    void removerAporte_inexistente_lanzaCientificoNoEncontradoException() {
         Cientifico cientifico = cientificoValido();
 
-        assertThrows(ValidacionException.class, () -> cientifico.removerAporte("no-existe"));
+        assertThrows(exception.CientificoNoEncontradoException.class,
+                () -> cientifico.removerAporte("no-existe"));
     }
 
     @Test

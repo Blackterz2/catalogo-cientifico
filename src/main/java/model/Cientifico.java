@@ -1,5 +1,6 @@
 package model;
 
+import exception.CientificoNoEncontradoException;
 import exception.ValidacionException;
 
 import java.time.LocalDate;
@@ -43,7 +44,10 @@ public class Cientifico {
         this.fechaDefuncion = fechaDefuncion;
         this.areaPrincipal = areaPrincipal;
         this.sintesisBiografica = sintesisBiografica.trim();
-        this.aportes = new ArrayList<>(aportes);
+        this.aportes = new ArrayList<>();
+        for (AporteCientifico aporte : aportes) {
+            agregarAporte(aporte);
+        }
     }
 
     private void validarCampos(String id, String nombreCompleto, String nacionalidad,
@@ -124,7 +128,7 @@ public class Cientifico {
     public void removerAporte(String aporteId) {
         boolean removed = aportes.removeIf(a -> a.getId().equals(aporteId));
         if (!removed) {
-            throw new ValidacionException("No se encontró aporte con ID: " + aporteId);
+            throw new CientificoNoEncontradoException("No se encontró aporte con ID: " + aporteId);
         }
     }
 
