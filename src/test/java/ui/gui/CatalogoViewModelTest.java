@@ -153,4 +153,37 @@ class CatalogoViewModelTest {
 
         assertNull(modelo.getSeleccionado());
     }
+
+    @Test
+    void ocupado_deshabilitaTodasLasAccionesPeseASeleccionRolYFiltro() {
+        modelo.seleccionar(0);
+        modelo.setOcupado(true);
+
+        modelo.setRol(RolUsuario.ADMINISTRADOR);
+        modelo.setTextoFiltro("einstein");
+        modelo.seleccionar(0);
+
+        assertTrue(modelo.estaOcupado());
+        assertFalse(modelo.puedeCrear());
+        assertFalse(modelo.puedeActualizar());
+        assertFalse(modelo.puedeEliminar());
+        assertFalse(modelo.puedeAgregarAporte());
+        assertFalse(modelo.puedeRemoverAporte());
+        assertFalse(modelo.puedeExportar());
+    }
+
+    @Test
+    void alLiberarOcupado_seRestauraLaHabilitacionSegunElEstado() {
+        modelo.seleccionar(0);
+        modelo.setOcupado(true);
+
+        modelo.setOcupado(false);
+
+        assertFalse(modelo.estaOcupado());
+        assertTrue(modelo.puedeCrear());
+        assertTrue(modelo.puedeActualizar());
+        assertTrue(modelo.puedeEliminar());
+        assertTrue(modelo.puedeAgregarAporte());
+        assertTrue(modelo.puedeExportar());
+    }
 }

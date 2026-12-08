@@ -152,6 +152,7 @@ public class DialogoCientifico extends JDialog {
 
         botonGuardar.setEnabled(false);
         botonCancelar.setEnabled(false);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         new SwingWorker<Void, Void>() {
             @Override
@@ -188,6 +189,7 @@ public class DialogoCientifico extends JDialog {
     private void restaurarBotones() {
         botonGuardar.setEnabled(true);
         botonCancelar.setEnabled(true);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     }
 
     private void mostrarError(String mensaje) {

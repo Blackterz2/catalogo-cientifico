@@ -23,6 +23,7 @@ public class CatalogoViewModel {
     private AreaConocimiento areaFiltro;
     private RolUsuario rol = RolUsuario.ADMINISTRADOR;
     private Cientifico seleccionado;
+    private boolean ocupado;
 
     public CatalogoViewModel(CatalogoService service) {
         this.service = service;
@@ -47,6 +48,19 @@ public class CatalogoViewModel {
 
     public void setRol(RolUsuario rol) {
         this.rol = rol == null ? RolUsuario.INVESTIGADOR : rol;
+    }
+
+    /**
+     * Marca que hay una operación en curso: mientras esté ocupado ninguna
+     * acción puede habilitarse, aunque cambie la selección, el rol o los
+     * filtros.
+     */
+    public void setOcupado(boolean ocupado) {
+        this.ocupado = ocupado;
+    }
+
+    public boolean estaOcupado() {
+        return ocupado;
     }
 
     public void seleccionar(int fila) {
@@ -89,27 +103,27 @@ public class CatalogoViewModel {
     }
 
     public boolean puedeCrear() {
-        return rol.permiteEscritura();
+        return !ocupado && rol.permiteEscritura();
     }
 
     public boolean puedeActualizar() {
-        return rol.permiteEscritura() && seleccionado != null;
+        return !ocupado && rol.permiteEscritura() && seleccionado != null;
     }
 
     public boolean puedeEliminar() {
-        return rol.permiteEscritura() && seleccionado != null;
+        return !ocupado && rol.permiteEscritura() && seleccionado != null;
     }
 
     public boolean puedeAgregarAporte() {
-        return rol.permiteEscritura() && seleccionado != null;
+        return !ocupado && rol.permiteEscritura() && seleccionado != null;
     }
 
     public boolean puedeRemoverAporte() {
-        return rol.permiteEscritura() && seleccionado != null
+        return !ocupado && rol.permiteEscritura() && seleccionado != null
                 && !seleccionado.getAportes().isEmpty();
     }
 
     public boolean puedeExportar() {
-        return seleccionado != null;
+        return !ocupado && seleccionado != null;
     }
 }

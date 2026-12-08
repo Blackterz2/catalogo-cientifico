@@ -453,7 +453,8 @@ public class VentanaPrincipal extends JFrame {
 
     private void ejecutarEnSegundoPlano(String mensajeOcupado, Supplier<String> tarea,
                                         Consumer<String> alExito) {
-        deshabilitarAcciones();
+        modelo.setOcupado(true);
+        actualizarBotones();
         estado("[AVISO] " + mensajeOcupado);
         new SwingWorker<String, Void>() {
             @Override
@@ -475,19 +476,11 @@ public class VentanaPrincipal extends JFrame {
                             : (causa == null ? "Error inesperado" : causa.getMessage());
                     estado("[ERROR] " + mensaje);
                 } finally {
+                    modelo.setOcupado(false);
                     actualizarBotones();
                 }
             }
         }.execute();
-    }
-
-    private void deshabilitarAcciones() {
-        botonCrear.setEnabled(false);
-        botonActualizar.setEnabled(false);
-        botonEliminar.setEnabled(false);
-        botonAgregarAporte.setEnabled(false);
-        botonRemoverAporte.setEnabled(false);
-        botonExportar.setEnabled(false);
     }
 
     private void estado(String mensaje) {
