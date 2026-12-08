@@ -72,14 +72,28 @@ public class CatalogoViewModel {
     private void aplicarFiltros() {
         String consulta = textoFiltro.toLowerCase(Locale.ROOT);
         List<Cientifico> visibles = todos.stream()
-                .filter(c -> consulta.isEmpty()
-                        || c.getNombreCompleto().toLowerCase(Locale.ROOT).contains(consulta))
+                .filter(c -> consulta.isEmpty() || coincide(c, consulta))
                 .filter(c -> areaFiltro == null || c.getAreaPrincipal() == areaFiltro)
                 .toList();
         tableModel.setCientificos(visibles);
-        if (seleccionado != null && !visibles.contains(seleccionado)) {
-            seleccionado = null;
+        if (seleccionado != null) {
+            seleccionado = visibles.stream()
+                    .filter(c -> c.equals(seleccionado))
+                    .findFirst()
+                    .orElse(null);
         }
+    }
+
+    /**
+     * Búsqueda sobre datos reales: nombre, ID, área o título de algún aporte.
+     */
+    private static boolean coincide(Cientifico cientifico, String consulta) {
+        return cientifico.getNombreCompleto().toLowerCase(Locale.ROOT).contains(consulta)
+                || cientifico.getId().toLowerCase(Locale.ROOT).contains(consulta)
+                || cientifico.getAreaPrincipal().getDescripcion().toLowerCase(Locale.ROOT)
+                        .contains(consulta)
+                || cientifico.getAportes().stream()
+                        .anyMatch(a -> a.getTitulo().toLowerCase(Locale.ROOT).contains(consulta));
     }
 
     public CientificoTableModel getTableModel() {

@@ -87,6 +87,15 @@ public class DialogoAporte extends JDialog {
         botones.add(Box.createHorizontalStrut(8));
         botones.add(botonGuardar);
         raiz.add(botones, BorderLayout.SOUTH);
+
+        raiz.setBackground(TemaEditorial.FONDO_VENTANA);
+        formulario.setBackground(TemaEditorial.FONDO_VENTANA);
+        for (JTextField campo : new JTextField[]{campoTitulo, campoDescripcion, campoAnio}) {
+            TemaEditorial.aplicarEstilo(campo, TemaEditorial.estiloCampoTexto());
+        }
+        TemaEditorial.aplicarEstilo(campoTipo, TemaEditorial.estiloCampoTexto());
+        TemaEditorial.aplicarEstilo(botonGuardar, TemaEditorial.estiloBotonPrimario());
+        TemaEditorial.aplicarEstilo(botonCancelar, TemaEditorial.estiloBotonSecundario());
     }
 
     private void agregarCampo(JPanel panel, GridBagConstraints gbc, int fila, String etiqueta,

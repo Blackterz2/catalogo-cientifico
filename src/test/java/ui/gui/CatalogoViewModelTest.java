@@ -68,6 +68,19 @@ class CatalogoViewModelTest {
     }
 
     @Test
+    void filtroPorTexto_tambienCoincideConIdAreaYAporte() {
+        modelo.setTextoFiltro("id-3");
+        assertEquals(1, modelo.visibles());
+
+        modelo.setTextoFiltro("física");
+        assertEquals(2, modelo.visibles());
+
+        modelo.setTextoFiltro("relatividad");
+        assertEquals(1, modelo.visibles());
+        assertEquals("id-2", modelo.getTableModel().getCientificoAt(0).getId());
+    }
+
+    @Test
     void limpiarFiltros_vuelveAMostrarTodos() {
         modelo.setTextoFiltro("curie");
         modelo.setAreaFiltro(AreaConocimiento.FISICA);
