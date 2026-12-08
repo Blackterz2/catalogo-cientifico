@@ -26,6 +26,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JToolBar;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.TableRowSorter;
@@ -37,8 +38,10 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Ventana principal master-detail: tabla de científicos, panel de detalle,
@@ -331,6 +334,9 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void crearCientifico() {
+        if (!modelo.puedeCrear()) {
+            return;
+        }
         if (DialogoCientifico.mostrar(this, service, null)) {
             estado("[OK] Científico registrado.");
             actualizarTablaYSeleccion(null);
@@ -359,13 +365,16 @@ public class VentanaPrincipal extends JFrame {
         if (!confirmar("¿Eliminar a " + seleccionado.getNombreCompleto() + "?")) {
             return;
         }
-        try {
-            service.eliminar(seleccionado.getId());
-            estado("[OK] Científico eliminado.");
-            actualizarTablaYSeleccion(null);
-        } catch (CatalogoException e) {
-            estado("[ERROR] " + e.getMessage());
-        }
+        String id = seleccionado.getId();
+        ejecutarEnSegundoPlano("Eliminando científico...",
+                () -> {
+                    service.eliminar(id);
+                    return "Científico eliminado.";
+                },
+                mensaje -> {
+                    estado("[OK] " + mensaje);
+                    actualizarTablaYSeleccion(null);
+                });
     }
 
     private void agregarAporte() {
@@ -385,25 +394,31 @@ public class VentanaPrincipal extends JFrame {
             return;
         }
         List<AporteCientifico> aportes = seleccionado.getAportes();
-        String[] opciones = aportes.stream()
-                .map(a -> a.getTitulo() + " (" + a.getAnio() + ")")
-                .toArray(String[]::new);
+        String[] opciones = OpcionesAporte.etiquetas(aportes);
         String elegido = (String) JOptionPane.showInputDialog(this, "Aporte a remover:",
                 "Remover aporte", JOptionPane.QUESTION_MESSAGE, null, opciones, opciones[0]);
         if (elegido == null) {
             return;
         }
-        AporteCientifico aporte = aportes.get(Arrays.asList(opciones).indexOf(elegido));
+        int indice = OpcionesAporte.indiceDe(aportes, elegido);
+        if (indice < 0) {
+            return;
+        }
+        AporteCientifico aporte = aportes.get(indice);
         if (!confirmar("¿Remover el aporte \"" + aporte.getTitulo() + "\"?")) {
             return;
         }
-        try {
-            service.removerAporte(seleccionado.getId(), aporte.getId());
-            estado("[OK] Aporte eliminado.");
-            actualizarTablaYSeleccion(seleccionado.getId());
-        } catch (CatalogoException e) {
-            estado("[ERROR] " + e.getMessage());
-        }
+        String idCientifico = seleccionado.getId();
+        String idAporte = aporte.getId();
+        ejecutarEnSegundoPlano("Removiendo aporte...",
+                () -> {
+                    service.removerAporte(idCientifico, idAporte);
+                    return "Aporte eliminado.";
+                },
+                mensaje -> {
+                    estado("[OK] " + mensaje);
+                    actualizarTablaYSeleccion(idCientifico);
+                });
     }
 
     private void exportarFicha() {
@@ -417,13 +432,13 @@ public class VentanaPrincipal extends JFrame {
         if (selector.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
-        try {
-            Path directorio = selector.getSelectedFile().toPath();
-            List<Path> generados = exportador.exportar(seleccionado, directorio);
-            estado("[OK] Ficha exportada en " + generados.get(0).getParent() + ".");
-        } catch (CatalogoException e) {
-            estado("[ERROR] " + e.getMessage());
-        }
+        Path directorio = selector.getSelectedFile().toPath();
+        ejecutarEnSegundoPlano("Exportando ficha...",
+                () -> {
+                    List<Path> generados = exportador.exportar(seleccionado, directorio);
+                    return "Ficha exportada en " + generados.get(0).getParent() + ".";
+                },
+                mensaje -> estado("[OK] " + mensaje));
     }
 
     private boolean confirmar(String mensaje) {
@@ -434,6 +449,45 @@ public class VentanaPrincipal extends JFrame {
             return false;
         }
         return true;
+    }
+
+    private void ejecutarEnSegundoPlano(String mensajeOcupado, Supplier<String> tarea,
+                                        Consumer<String> alExito) {
+        deshabilitarAcciones();
+        estado("[AVISO] " + mensajeOcupado);
+        new SwingWorker<String, Void>() {
+            @Override
+            protected String doInBackground() {
+                return tarea.get();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    alExito.accept(get());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    estado("[ERROR] Operación interrumpida.");
+                } catch (ExecutionException e) {
+                    Throwable causa = e.getCause();
+                    String mensaje = causa instanceof CatalogoException
+                            ? causa.getMessage()
+                            : (causa == null ? "Error inesperado" : causa.getMessage());
+                    estado("[ERROR] " + mensaje);
+                } finally {
+                    actualizarBotones();
+                }
+            }
+        }.execute();
+    }
+
+    private void deshabilitarAcciones() {
+        botonCrear.setEnabled(false);
+        botonActualizar.setEnabled(false);
+        botonEliminar.setEnabled(false);
+        botonAgregarAporte.setEnabled(false);
+        botonRemoverAporte.setEnabled(false);
+        botonExportar.setEnabled(false);
     }
 
     private void estado(String mensaje) {

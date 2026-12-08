@@ -15,12 +15,15 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
+import java.awt.Cursor;
 import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Formulario modal para agregar un aporte científico a un científico
@@ -35,6 +38,8 @@ public class DialogoAporte extends JDialog {
     private final JTextField campoDescripcion = new JTextField(24);
     private final JTextField campoAnio = new JTextField(6);
     private final JComboBox<TipoAporte> campoTipo = new JComboBox<>(TipoAporte.values());
+    private final JButton botonGuardar = new JButton("Guardar");
+    private final JButton botonCancelar = new JButton("Cancelar");
 
     private boolean guardado;
 
@@ -71,8 +76,6 @@ public class DialogoAporte extends JDialog {
         agregarCampo(formulario, gbc, fila, "Tipo:", campoTipo);
         raiz.add(formulario, BorderLayout.CENTER);
 
-        JButton botonGuardar = new JButton("Guardar");
-        JButton botonCancelar = new JButton("Cancelar");
         botonGuardar.addActionListener(e -> guardar());
         botonCancelar.addActionListener(e -> dispose());
 
@@ -100,19 +103,54 @@ public class DialogoAporte extends JDialog {
     }
 
     private void guardar() {
+        final AporteCientifico aporte;
         try {
             int anio = Integer.parseInt(campoAnio.getText().trim());
-            AporteCientifico aporte = new AporteCientifico(campoTitulo.getText().trim(),
+            aporte = new AporteCientifico(campoTitulo.getText().trim(),
                     campoDescripcion.getText().trim(), anio,
                     (TipoAporte) campoTipo.getSelectedItem());
-            service.agregarAporte(cientificoId, aporte);
-            guardado = true;
-            dispose();
         } catch (NumberFormatException e) {
             mostrarError("El año debe ser un número entero.");
+            return;
         } catch (CatalogoException e) {
             mostrarError(e.getMessage());
+            return;
         }
+
+        botonGuardar.setEnabled(false);
+        botonCancelar.setEnabled(false);
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                service.agregarAporte(cientificoId, aporte);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                try {
+                    get();
+                    guardado = true;
+                    dispose();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    mostrarError("Operación interrumpida.");
+                    restaurarBotones();
+                } catch (ExecutionException e) {
+                    Throwable causa = e.getCause();
+                    mostrarError(causa instanceof CatalogoException
+                            ? causa.getMessage() : "Error inesperado al guardar.");
+                    restaurarBotones();
+                }
+            }
+        }.execute();
+    }
+
+    private void restaurarBotones() {
+        botonGuardar.setEnabled(true);
+        botonCancelar.setEnabled(true);
     }
 
     private void mostrarError(String mensaje) {

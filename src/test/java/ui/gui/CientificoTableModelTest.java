@@ -6,6 +6,7 @@ import model.Cientifico;
 import model.TipoAporte;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.table.TableRowSorter;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -74,5 +75,36 @@ class CientificoTableModelTest {
 
         assertSame(einstein, model.getCientificoAt(0));
         assertThrows(IndexOutOfBoundsException.class, () -> model.getCientificoAt(1));
+    }
+
+    @Test
+    void getColumnClass_tipaLasColumnasParaOrdenarCorrectamente() {
+        CientificoTableModel model = new CientificoTableModel();
+
+        assertEquals(String.class, model.getColumnClass(0));
+        assertEquals(LocalDate.class, model.getColumnClass(4));
+        assertEquals(Integer.class, model.getColumnClass(5));
+    }
+
+    @Test
+    void columnaAportes_ordenaComoNumeroNoComoTexto() {
+        CientificoTableModel model = new CientificoTableModel();
+        model.setCientificos(List.of(cientificoConAportes("id-10", 10), cientificoConAportes("id-2", 2)));
+        TableRowSorter<CientificoTableModel> sorter = new TableRowSorter<>(model);
+
+        sorter.toggleSortOrder(5);
+
+        assertEquals("id-2", model.getCientificoAt(sorter.convertRowIndexToModel(0)).getId());
+        assertEquals("id-10", model.getCientificoAt(sorter.convertRowIndexToModel(1)).getId());
+    }
+
+    private static Cientifico cientificoConAportes(String id, int cantidad) {
+        List<AporteCientifico> aportes = new java.util.ArrayList<>();
+        for (int i = 0; i < cantidad; i++) {
+            aportes.add(new AporteCientifico(id + "-a" + i, "Aporte " + i, "Descripción", 1900,
+                    TipoAporte.TEORIA));
+        }
+        return new Cientifico(id, "Nombre " + id, "Nacionalidad", LocalDate.of(1900, 1, 1), null,
+                AreaConocimiento.FISICA, "Síntesis", aportes);
     }
 }

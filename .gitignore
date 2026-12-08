@@ -33,3 +33,4 @@ catalogo.json
 
 # Configuración local del agente (skills internas)
 .opencode/
+.atl/

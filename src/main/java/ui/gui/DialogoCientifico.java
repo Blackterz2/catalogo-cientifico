@@ -17,14 +17,17 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
+import java.awt.Cursor;
 import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Formulario modal para registrar o actualizar un científico. Solo se cierra
@@ -41,6 +44,8 @@ public class DialogoCientifico extends JDialog {
     private final JTextField campoDefuncion = new JTextField(10);
     private final JComboBox<AreaConocimiento> campoArea = new JComboBox<>(AreaConocimiento.values());
     private final JTextArea campoSintesis = new JTextArea(4, 24);
+    private final JButton botonGuardar = new JButton("Guardar");
+    private final JButton botonCancelar = new JButton("Cancelar");
 
     private boolean guardado;
 
@@ -86,8 +91,6 @@ public class DialogoCientifico extends JDialog {
 
         raiz.add(formulario, BorderLayout.CENTER);
 
-        JButton botonGuardar = new JButton("Guardar");
-        JButton botonCancelar = new JButton("Cancelar");
         botonGuardar.addActionListener(e -> guardar());
         botonCancelar.addActionListener(e -> dispose());
 
@@ -125,6 +128,7 @@ public class DialogoCientifico extends JDialog {
     }
 
     private void guardar() {
+        final Cientifico cientifico;
         try {
             String nombre = campoNombre.getText().trim();
             String nacionalidad = campoNacionalidad.getText().trim();
@@ -134,23 +138,56 @@ public class DialogoCientifico extends JDialog {
             AreaConocimiento area = (AreaConocimiento) campoArea.getSelectedItem();
             String sintesis = campoSintesis.getText().trim();
 
-            Cientifico cientifico = existente == null
+            cientifico = existente == null
                     ? new Cientifico(nombre, nacionalidad, nacimiento, defuncion, area, sintesis)
                     : new Cientifico(existente.getId(), nombre, nacionalidad, nacimiento, defuncion,
                             area, sintesis, existente.getAportes());
-
-            if (existente == null) {
-                service.registrar(cientifico);
-            } else {
-                service.actualizar(cientifico);
-            }
-            guardado = true;
-            dispose();
         } catch (DateTimeParseException e) {
             mostrarError("Fecha inválida. Use el formato yyyy-MM-dd.");
+            return;
         } catch (CatalogoException e) {
             mostrarError(e.getMessage());
+            return;
         }
+
+        botonGuardar.setEnabled(false);
+        botonCancelar.setEnabled(false);
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                if (existente == null) {
+                    service.registrar(cientifico);
+                } else {
+                    service.actualizar(cientifico);
+                }
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                try {
+                    get();
+                    guardado = true;
+                    dispose();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    mostrarError("Operación interrumpida.");
+                    restaurarBotones();
+                } catch (ExecutionException e) {
+                    Throwable causa = e.getCause();
+                    mostrarError(causa instanceof CatalogoException
+                            ? causa.getMessage() : "Error inesperado al guardar.");
+                    restaurarBotones();
+                }
+            }
+        }.execute();
+    }
+
+    private void restaurarBotones() {
+        botonGuardar.setEnabled(true);
+        botonCancelar.setEnabled(true);
     }
 
     private void mostrarError(String mensaje) {

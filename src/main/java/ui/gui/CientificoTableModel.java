@@ -46,6 +46,15 @@ public class CientificoTableModel extends AbstractTableModel {
     }
 
     @Override
+    public Class<?> getColumnClass(int columnIndex) {
+        return switch (columnIndex) {
+            case 4 -> java.time.LocalDate.class;
+            case 5 -> Integer.class;
+            default -> String.class;
+        };
+    }
+
+    @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
         Cientifico cientifico = cientificos.get(rowIndex);
         return switch (columnIndex) {
