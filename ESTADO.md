@@ -51,6 +51,18 @@
 - [x] Pruebas end-to-end con `ByteArrayInputStream` / `ByteArrayOutputStream`
 - [x] Gate Fase 5 (`mvn test -q` + `mvn compile -q`) + commit
 
+## Fase 6: Interfaz gráfica de escritorio (`ui.gui`)
+
+- [x] Skill local `desktop-gui-design` en `.opencode/skills/`
+- [x] FlatLaf 3.8 en `pom.xml` (OSV: 0 vulnerabilidades) con fallback al Look & Feel del sistema
+- [x] `CientificoTableModel` + `CatalogoViewModel` (rol, filtros, selección, estado `ocupado`) con tests headless
+- [x] `VentanaPrincipal` master-detail: `JTable` + `TableRowSorter`, panel de detalle y barra de estado
+- [x] Formularios modales `DialogoCientifico` / `DialogoAporte` con guardado asíncrono (`SwingWorker`)
+- [x] Roles: `Investigador` sin escritura; confirmación `S/N` antes de actualizar, eliminar y remover aportes
+- [x] `ui.Main`: sin argumentos abre la GUI; `--cli` conserva la consola
+- [x] Gate Fase 6 (`mvn test -q` + `mvn compile -q`)
+- [x] Judgment Day Fase 6: G1–G4 corregidos (`18d1101`); G5/G6 del re-juicio corregidos (`4d19219`)
+
 ## Cierre
 
 - [x] Auditoría adversarial ronda 1 (`@judgment-day`): F1 CRITICAL + F2/F3 WARNING confirmados por ambos jueces
@@ -59,7 +71,8 @@
 - [x] Corrección F3: `CientificoNoEncontradoException` al remover un aporte inexistente
 - [x] Re-juicio del delta (ronda 2): ambos jueces sin hallazgos → APPROVED
 - [x] `PLAN_EJECUTADO.md` + commit final de documentación
-- [x] Regresión final completa: 76 tests, 0 fallos, benchmark 52 ms
+- [x] Regresión final completa: 76 tests, 0 fallos, benchmark 52 ms (etapa CLI)
+- [x] Cierre Fase 6 (GUI): 130 tests Surefire, 0 fallos, benchmark 47 ms; G1–G6 resueltos
 
 ---
 
@@ -69,5 +82,5 @@ _Ninguno._
 
 ## Supuestos
 
-- `ui.Main` no existe todavía: el `exec-plugin` de `pom.xml` ya lo referencia y se creará en la Fase 5.
-- La spec original (secciones 1-6) no estaba en el repositorio. `SPEC.md` se consolidó con el material disponible sin inventar requisitos; los detalles no especificados (por ejemplo, opciones exactas de menú) se documentarán aquí al implementarse.
+- `ui.Main` abre la interfaz gráfica por defecto; la consola queda disponible con el argumento `--cli`.
+- La spec original (secciones 1-6) no estaba en el repositorio. `SPEC.md` se consolidó con el material disponible sin inventar requisitos; los detalles no especificados (por ejemplo, opciones exactas de menú) se documentaron al implementarse.

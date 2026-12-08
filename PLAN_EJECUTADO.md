@@ -1,9 +1,9 @@
 # Plan Ejecutado — Catálogo Biográfico Científico
 
-**Fecha de cierre:** 2026-12-06
+**Fecha de cierre:** 2026-12-07
 **Repositorio:** raíz del proyecto `catalogo-cientifico`
-**Resultado:** fases 0–5 completadas, auditoría adversarial aprobada y rondas posteriores de
-endurecimiento (seguridad + UX de consola) cerradas en verde.
+**Resultado:** fases 0–5 completadas, auditoría adversarial aprobada, endurecimiento de seguridad y UX
+de consola cerrado y **Fase 6 (GUI de escritorio) implementada y auditada**.
 
 ---
 
@@ -21,22 +21,30 @@ src/main/java/
                 └─ JsonCientificoRepository  (Jackson + JavaTimeModule, escritura atómica)
                 ExportadorFicha (.txt/.json), MapperFactory (mixins Jackson)
   service/      CatalogoService (CRUD, aportes, búsquedas y filtros)
-  ui/           Main, MenuPrincipal, MenuAdministrador, MenuInvestigador,
-                Consola (lectura segura + ANSI encapsulado),
+  ui/           Main (selector GUI / --cli), MenuPrincipal, MenuAdministrador,
+                MenuInvestigador, Consola (lectura segura + ANSI encapsulado),
                 VistaConsola (tablas de ancho fijo), Paginador
+  ui/gui/       VentanaPrincipal (master-detail), CatalogoViewModel,
+                CientificoTableModel, RolUsuario, OpcionesAporte,
+                DialogoCientifico, DialogoAporte
 
 src/test/java/
   model/        AporteCientificoTest, CientificoTest
   repository/   JsonCientificoRepositoryTest, ExportadorFichaTest, TestFixtures
   service/      CatalogoServiceTest, CatalogoServicePersistenciaTest
   ui/           MenuPrincipalE2ETest, ConsolaTest, PaginadorTest, VistaConsolaTest
+  ui/gui/       CatalogoViewModelTest, CientificoTableModelTest, OpcionesAporteTest
 ```
 
-**Dirección de dependencias:** `ui → service → repository (interfaz)`; las implementaciones
-`InMemory`/`Json` y `ExportadorFicha` son adaptadores de salida. `service` no importa clases de
-E/S (`java.io`, `java.nio`, Jackson): verificado con grep, sin coincidencias.
+**Dirección de dependencias:** `ui → service → repository (interfaz)`; `ui/gui → service` y
+`ExportadorFicha`. Las implementaciones `InMemory`/`Json` y `ExportadorFicha` son adaptadores de
+salida. `service` no importa clases de E/S, Swing ni AWT (verificado con grep, sin coincidencias).
 
-**Runtime observado:** JDK 21.0.10; el `pom.xml` compila con `source/target 17`.
+**Dependencias:** Jackson 2.23.0 (OSV: 0 vulnerabilidades), JUnit 5.10.2 y FlatLaf 3.8
+(OSV: 0 vulnerabilidades). Runtime observado: JDK 21.0.10; el `pom.xml` compila con target 17.
+
+**Modos de arranque:** `ui.Main` sin argumentos inicia la GUI Swing; `--cli` conserva la interfaz
+de consola completa.
 
 ---
 
@@ -46,18 +54,27 @@ E/S (`java.io`, `java.nio`, Jackson): verificado con grep, sin coincidencias.
 |------|-----------|------|--------|
 | 0 | Saneamiento: `git init -b main`, `.gitignore`, consolidación de `SPEC.md` y `ESTADO.md` | `mvn test -q` → 0 | `a7f175a` |
 | 2 (cierre) | `CientificoTest` completo (25 casos) | `mvn test -q` → 0 | `3df68a8` |
-| 3 | `CientificoRepository`, `InMemoryCientificoRepository`, `CatalogoService`, búsquedas/filtros, benchmark 10.000 registros | `mvn test -q` → 0 | `d69a227` |
+| 3 | `CientificoRepository`, `InMemoryCientificoRepository`, `CatalogoService`, búsquedas/filtros, benchmark | `mvn test -q` → 0 | `d69a227` |
 | 4 | `JsonCientificoRepository`, `ExportadorFicha`, round-trip con `@TempDir` | `mvn test -q` → 0 | `c32e89b` |
-| 5 | Menús de consola, captura segura, confirmación S/N, pruebas e2e | `mvn test -q` + `mvn compile -q` → 0 | `61bf05c` |
-| Judgment Day | Corrección F1 CRITICAL + F2/F3 WARNING | `mvn test -q` + `mvn compile -q` → 0 | `bf31f91` |
-| Docs | Ledger y evidencia en este documento | N/A | `26f0b43` |
+| 5 | Menús de consola, captura segura, confirmación S/N, pruebas e2e | `mvn test -q` + `compile -q` → 0 | `61bf05c` |
+| Judgment CLI | Corrección F1 CRITICAL + F2/F3 WARNING | `mvn test -q` + `compile -q` → 0 | `bf31f91` |
+| Docs | Ledger y evidencia del cierre CLI | N/A | `26f0b43` |
 | Chore | Aislamiento de `.opencode/` en `.gitignore` | N/A | `d700bb2` |
-| Auditoría seguridad | SEC-01, SEC-02, SEC-03, SEC-04, SEC-05 y SEC-07 | `mvn test -q` + `mvn compile -q` → 0 | `ab2b75b` |
-| UX consola | Tablas, paginación, ANSI seguro, feedback y ficha | `mvn test -q` + `mvn compile -q` → 0 | `601485f` |
+| Seguridad | SEC-01, SEC-02, SEC-03, SEC-04, SEC-05 y SEC-07 | `mvn test -q` + `compile -q` → 0 | `ab2b75b` |
+| UX consola | Tablas, paginación, ANSI seguro, feedback y ficha | `mvn test -q` + `compile -q` → 0 | `601485f` |
+| Fase 6 build | FlatLaf 3.8 | `mvn test -q` → 0 | `3064a0b` |
+| Fase 6 feat | `ui.gui` master-detail, roles, formularios, `--cli` | `mvn test -q` + `compile -q` → 0 | `117cfd6` |
+| Fase 6 fix | G1–G4 del Judgment Day GUI | `mvn test -q` + `compile -q` → 0 | `18d1101` |
+| Fase 6 fix | G5/G6 del re-juicio (acciones concurrentes y cierre de diálogos) | `mvn test -q` + `compile -q` → 0 | `4d19219` |
 
 ### `git log --oneline` (real)
 
 ```
+4d19219 fix(gui): bloquear acciones concurrentes y cierre de dialogos durante guardado
+18d1101 fix(gui): sacar E/S del EDT, desambiguar aportes y tipar columnas
+117cfd6 feat(gui): implementar ventana master-detail con roles y formularios modales
+3064a0b build(gui): agregar FlatLaf 3.8 como look and feel
+4543eef docs: actualizar plan ejecutado con auditoria de seguridad y mejoras UX
 601485f feat(ui): mejorar tablas, paginacion, feedback y formato de ficha
 ab2b75b fix(security): remediar hallazgos SEC-01 a SEC-05 y SEC-07
 d700bb2 chore: aislar .opencode en gitignore
@@ -78,26 +95,35 @@ Comando: `.\apache-maven-3.9.9\bin\mvn.cmd test` → `exit code 0`
 (`mvn compile -q` → `exit code 0`)
 
 ```
-[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in model.AporteCientificoTest
-[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0 -- in model.CientificoTest
-[INFO] Tests run:  3, Failures: 0, Errors: 0, Skipped: 0 -- in repository.ExportadorFichaTest
-[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in repository.JsonCientificoRepositoryTest
-[INFO] Tests run:  2, Failures: 0, Errors: 0, Skipped: 0 -- in service.CatalogoServicePersistenciaTest
-[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0 -- in service.CatalogoServiceTest
-[INFO] Tests run:  9, Failures: 0, Errors: 0, Skipped: 0 -- in ui.ConsolaTest
-[INFO] Tests run:  8, Failures: 0, Errors: 0, Skipped: 0 -- in ui.MenuPrincipalE2ETest
-[INFO] Tests run:  5, Failures: 0, Errors: 0, Skipped: 0 -- in ui.PaginadorTest
-[INFO] Tests run:  8, Failures: 0, Errors: 0, Skipped: 0 -- in ui.VistaConsolaTest
-[INFO] Tests run: 106, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 130, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
+
+Desglose autoritativo desde los reportes de Surefire:
+
+| Clase | Tests |
+|-------|-------|
+| `model.AporteCientificoTest` | 11 |
+| `model.CientificoTest` | 25 |
+| `repository.ExportadorFichaTest` | 3 |
+| `repository.JsonCientificoRepositoryTest` | 11 |
+| `service.CatalogoServicePersistenciaTest` | 2 |
+| `service.CatalogoServiceTest` | 24 |
+| `ui.ConsolaTest` | 9 |
+| `ui.MenuPrincipalE2ETest` | 8 |
+| `ui.PaginadorTest` | 5 |
+| `ui.VistaConsolaTest` | 8 |
+| `ui.gui.CatalogoViewModelTest` | 14 |
+| `ui.gui.CientificoTableModelTest` | 7 |
+| `ui.gui.OpcionesAporteTest` | 3 |
+| **Total** | **130** |
 
 ### Benchmark de rendimiento
 
 Requisito: consultas/filtros en memoria **< 200 ms** para 10.000 registros.
 
-- Medición final: **69 ms** para inserción + 4 consultas sobre 10.000 registros.
-- Rango observado en la sesión: **42–145 ms** (varía por carga y JIT), siempre bajo el límite.
+- Medición final: **47 ms** para inserción + 4 consultas sobre 10.000 registros.
+- Rango observado en la sesión: **42–145 ms**, siempre bajo el límite.
 - Método: `System.nanoTime()` con `assertTrue(milisegundos < 200)` explícito, tras calentamiento
   de JIT con 1.000 registros.
 
@@ -106,7 +132,7 @@ Requisito: consultas/filtros en memoria **< 200 ms** para 10.000 registros.
 
 ---
 
-## 4. Judgment Day — ledger final
+## 4. Judgment Day — etapa CLI
 
 **Ronda 1** (objetivo `61bf05c`, dos jueces ciegos independientes):
 
@@ -180,10 +206,66 @@ Alcance respetado: solo capa `ui` y `ExportadorFicha` (sin tocar `model`/`servic
 - `ExportadorFicha` en bloques (`FICHA CIENTÍFICA`, `[ DATOS BIOGRÁFICOS ]`,
   `[ ÁREA DE CONOCIMIENTO ]`, `[ APORTES CIENTÍFICOS ]`) con UTF-8 explícito.
 
-### 5.3 Observaciones abiertas (no bloqueantes)
+---
 
-- F4: unificar el tipo de excepción para duplicados de aportes.
-- F6: separar la medición del benchmark de la inserción para reducir flakiness.
-- SEC-06: límite de longitud de entrada (descartado por ahora).
+## 6. Fase 6: Interfaz gráfica de escritorio (`ui.gui`)
 
-Ninguna afecta los requisitos verificables de `SPEC.md`.
+### 6.1 Implementación
+
+- Skill local `desktop-gui-design` creada en `.opencode/skills/` (ignorada por Git).
+- FlatLaf 3.8 (OSV: 0 vulnerabilidades) con `FlatLightLaf.setup()` y fallback silencioso al
+  Look & Feel del sistema.
+- `VentanaPrincipal` master-detail con `BorderLayout`/`GridBagLayout`/`BoxLayout`, `JTable` no
+  editable respaldada por `CientificoTableModel` + `TableRowSorter`, panel de detalle y barra de
+  estado.
+- `CatalogoViewModel` concentra rol, filtros, selección y estado `ocupado` (testeable headless).
+- `DialogoCientifico` y `DialogoAporte` son modales con `JComboBox` para enums y guardado
+  asíncrono con `SwingWorker`.
+- Roles: `Investigador` sin acciones de escritura; confirmación `S/N` antes de actualizar,
+  eliminar o remover aportes.
+- Exportación con `JFileChooser` delegando en `ExportadorFicha`.
+- `ui.Main`: GUI por defecto, `--cli` preserva la consola.
+
+### 6.2 Judgment Day GUI
+
+**Ronda 1** (objetivo `117cfd6`):
+
+| ID | Severidad | Hallazgo | Confirmación | Disposición |
+|----|-----------|----------|--------------|-------------|
+| G1 | WARNING | Persistencia y exportación síncronas en el EDT | Ambos jueces | **Corregido** en `18d1101` (`SwingWorker`) |
+| G2 | WARNING | Remover aporte con título+año repetidos eliminaba el primero | Ambos jueces | **Corregido** en `18d1101` (`OpcionesAporte`) |
+| G3 | SUGGESTION | `crearCientifico()` sin guard `puedeCrear()` | 1 juez | **Corregido** en `18d1101` |
+| G4 | SUGGESTION | Columna numérica ordenada como texto | Ambos jueces | **Corregido** en `18d1101` (`getColumnClass`) |
+
+**Ronda 2** (re-juicio del delta `18d1101`): G1–G4 verificados como corregidos, pero aparecieron
+dos WARNING causados por el propio fix:
+
+| ID | Severidad | Hallazgo | Confirmación | Disposición |
+|----|-----------|----------|--------------|-------------|
+| G5 | WARNING | El estado "ocupado" no bloqueaba los botones ante cambios de selección/rol/filtro → workers concurrentes | Ambos jueces | **Corregido** en `4d19219` (estado `ocupado` en el view-model) |
+| G6 | WARNING | El diálogo podía cerrarse con la X durante el guardado asíncrono | Ambos jueces | **Corregido** en `4d19219` (`DO_NOTHING_ON_CLOSE` durante el worker) |
+
+Veredicto formal de la ronda 2: sin hallazgos CRITICAL → **APPROVED**, con G5/G6 registrados como
+info. Por decisión explícita del usuario se corrigieron después en `4d19219`, sin abrir una
+tercera ronda de judgment-day.
+
+### 6.3 Conteo de tests: 122 vs 123 vs 130
+
+- **106**: total al cierre de la etapa CLI (antes de la Fase 6).
+- **123**: total tras la Fase 6 = 106 + 17 nuevos (12 de `CatalogoViewModelTest` + 5 de
+  `CientificoTableModelTest`). El "122" mencionado antes fue un conteo manual erróneo; los dos
+  jueces reportaron 123 de forma independiente.
+- **128**: tras `18d1101` (+3 de `OpcionesAporteTest`, +2 de tipado/orden en `CientificoTableModelTest`).
+- **130**: tras `4d19219` (+2 de la invariante `ocupado`). Es el total autoritativo final de
+  Surefire.
+
+---
+
+## 7. Cierre definitivo
+
+- Gate final: `mvn test` → 130 tests, 0 fallos, `BUILD SUCCESS`; `mvn compile -q` → exit 0.
+- `service` sin imports de E/S, Swing ni AWT.
+- Árbol de trabajo limpio; `.opencode/` y `.atl/` ignorados por Git.
+- Observaciones abiertas no bloqueantes: F4 (unificar excepción de duplicados de aportes),
+  F6 (benchmark menos flaky) y SEC-06 (límite de longitud de entrada). Ninguna afecta los
+  requisitos verificables de `SPEC.md`.
