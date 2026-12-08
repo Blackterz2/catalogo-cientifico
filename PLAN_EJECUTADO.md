@@ -3,7 +3,8 @@
 **Fecha de cierre:** 2026-12-07
 **Repositorio:** raíz del proyecto `catalogo-cientifico`
 **Resultado:** fases 0–5 completadas, auditoría adversarial aprobada, endurecimiento de seguridad y UX
-de consola cerrado y **Fase 6 (GUI de escritorio) implementada y auditada**.
+de consola cerrado, **Fase 6 (GUI de escritorio) implementada y auditada** y **Fase 6.2
+(rediseño editorial cálido) completada**.
 
 ---
 
@@ -26,14 +27,18 @@ src/main/java/
                 VistaConsola (tablas de ancho fijo), Paginador
   ui/gui/       VentanaPrincipal (master-detail), CatalogoViewModel,
                 CientificoTableModel, RolUsuario, OpcionesAporte,
-                DialogoCientifico, DialogoAporte
+                DialogoCientifico, DialogoAporte, TemaEditorial (paleta y tipografía),
+                PerfilVisualHelper (iniciales, estado/edad, hitos, ID abreviado),
+                AvatarTipografico, Pildora, PanelLineaTiempo, TarjetaCientificoRenderer,
+                TablaConHover, PanelFicha
 
 src/test/java/
   model/        AporteCientificoTest, CientificoTest
   repository/   JsonCientificoRepositoryTest, ExportadorFichaTest, TestFixtures
   service/      CatalogoServiceTest, CatalogoServicePersistenciaTest
   ui/           MenuPrincipalE2ETest, ConsolaTest, PaginadorTest, VistaConsolaTest
-  ui/gui/       CatalogoViewModelTest, CientificoTableModelTest, OpcionesAporteTest
+  ui/gui/       CatalogoViewModelTest, CientificoTableModelTest, OpcionesAporteTest,
+                PerfilVisualHelperTest
 ```
 
 **Dirección de dependencias:** `ui → service → repository (interfaz)`; `ui/gui → service` y
@@ -66,10 +71,14 @@ de consola completa.
 | Fase 6 feat | `ui.gui` master-detail, roles, formularios, `--cli` | `mvn test -q` + `compile -q` → 0 | `117cfd6` |
 | Fase 6 fix | G1–G4 del Judgment Day GUI | `mvn test -q` + `compile -q` → 0 | `18d1101` |
 | Fase 6 fix | G5/G6 del re-juicio (acciones concurrentes y cierre de diálogos) | `mvn test -q` + `compile -q` → 0 | `4d19219` |
+| Fase 6.2 feat | `PerfilVisualHelper` + tests headless | `mvn test -q` → 0 | `61ef5cc` |
+| Fase 6.2 style | Rediseño editorial cálido (tema, tarjetas, ficha, línea de tiempo) | `mvn test -q` + `compile -q` → 0 | `39031a9` |
 
 ### `git log --oneline` (real)
 
 ```
+39031a9 style(gui): implementar diseno editorial calido con tarjetas, tabla y linea de tiempo real
+61ef5cc feat(gui): agregar PerfilVisualHelper y pruebas headless
 4d19219 fix(gui): bloquear acciones concurrentes y cierre de dialogos durante guardado
 18d1101 fix(gui): sacar E/S del EDT, desambiguar aportes y tipar columnas
 117cfd6 feat(gui): implementar ventana master-detail con roles y formularios modales
@@ -95,7 +104,7 @@ Comando: `.\apache-maven-3.9.9\bin\mvn.cmd test` → `exit code 0`
 (`mvn compile -q` → `exit code 0`)
 
 ```
-[INFO] Tests run: 130, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
 
@@ -113,16 +122,17 @@ Desglose autoritativo desde los reportes de Surefire:
 | `ui.MenuPrincipalE2ETest` | 8 |
 | `ui.PaginadorTest` | 5 |
 | `ui.VistaConsolaTest` | 8 |
-| `ui.gui.CatalogoViewModelTest` | 14 |
+| `ui.gui.CatalogoViewModelTest` | 15 |
 | `ui.gui.CientificoTableModelTest` | 7 |
 | `ui.gui.OpcionesAporteTest` | 3 |
-| **Total** | **130** |
+| `ui.gui.PerfilVisualHelperTest` | 13 |
+| **Total** | **144** |
 
 ### Benchmark de rendimiento
 
 Requisito: consultas/filtros en memoria **< 200 ms** para 10.000 registros.
 
-- Medición final: **47 ms** para inserción + 4 consultas sobre 10.000 registros.
+- Medición final: **50 ms** para inserción + 4 consultas sobre 10.000 registros.
 - Rango observado en la sesión: **42–145 ms**, siempre bajo el límite.
 - Método: `System.nanoTime()` con `assertTrue(milisegundos < 200)` explícito, tras calentamiento
   de JIT con 1.000 registros.
@@ -259,11 +269,31 @@ tercera ronda de judgment-day.
 - **130**: tras `4d19219` (+2 de la invariante `ocupado`). Es el total autoritativo final de
   Surefire.
 
+### 6.4 Rediseño editorial cálido (Fase 6.2)
+
+- `TemaEditorial` centraliza la paleta (`#F6F4EF`, `#FFFFFF`, `#FAF8F4`, `#EFECE4`, terracota
+  `#C25934`/`#A84927`, semánticos de estado y peligro), la tipografía (Georgia para títulos,
+  Segoe UI para cuerpo, con fallback) y los estilos FlatLaf (`arc`, `placeholderText`,
+  `showClearButton`).
+- `VentanaPrincipal` 1200x720 (mínimo 960x600): cabecera de 2 filas con marca, búsqueda en vivo,
+  rol y área; conmutador **Tarjetas / Tabla** sincronizado con el mismo `CatalogoViewModel`;
+  ficha derecha con avatar tipográfico, cuadrícula 2x2 de metadatos, síntesis, tarjetas de
+  aportes y línea de tiempo real.
+- Búsqueda ampliada a nombre, ID, área o título de aporte, coherente con el placeholder.
+- `PanelLineaTiempo` dibuja con `Graphics2D` los hitos reales de `construirHitosCronologicos`
+  (nacimiento, aportes ordenados y defunción) con tooltip por nodo.
+- La barra de estado muestra conteo, último mensaje y barra de progreso indeterminada solo
+  mientras `ocupado == true`.
+- Se conservan G1 (`SwingWorker`), G2 (`OpcionesAporte`), G3 (guard de rol), G4 (orden
+  numérico), G5 (estado `ocupado`) y G6 (cierre bloqueado durante el guardado).
+- Total autoritativo tras la Fase 6.2: **144 tests** Surefire (130 previos + 13 de
+  `PerfilVisualHelperTest` + 1 de búsqueda ampliada).
+
 ---
 
 ## 7. Cierre definitivo
 
-- Gate final: `mvn test` → 130 tests, 0 fallos, `BUILD SUCCESS`; `mvn compile -q` → exit 0.
+- Gate final: `mvn test` → 144 tests, 0 fallos, `BUILD SUCCESS`; `mvn compile -q` → exit 0.
 - `service` sin imports de E/S, Swing ni AWT.
 - Árbol de trabajo limpio; `.opencode/` y `.atl/` ignorados por Git.
 - Observaciones abiertas no bloqueantes: F4 (unificar excepción de duplicados de aportes),
