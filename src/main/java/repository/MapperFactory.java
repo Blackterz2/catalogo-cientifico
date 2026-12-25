@@ -42,7 +42,8 @@ final class MapperFactory {
                 @JsonProperty("fechaDefuncion") LocalDate fechaDefuncion,
                 @JsonProperty("areaPrincipal") AreaConocimiento areaPrincipal,
                 @JsonProperty("sintesisBiografica") String sintesisBiografica,
-                @JsonProperty("aportes") List<AporteCientifico> aportes) {
+                @JsonProperty("aportes") List<AporteCientifico> aportes,
+                @JsonProperty("urlReferencia") String urlReferencia) {
         }
     }
 

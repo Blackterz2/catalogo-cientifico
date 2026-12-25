@@ -80,6 +80,28 @@ class JsonCientificoRepositoryTest {
     }
 
     @Test
+    void cargar_jsonLegadoSinUrlReferencia_quedaNull() throws IOException {
+        Files.writeString(archivo(), """
+                [ {
+                  "id" : "legado-1",
+                  "nombreCompleto" : "Ada Lovelace",
+                  "nacionalidad" : "Británica",
+                  "fechaNacimiento" : "1815-12-10",
+                  "fechaDefuncion" : "1852-11-27",
+                  "areaPrincipal" : "MATEMATICAS",
+                  "sintesisBiografica" : "Pionera de la programación.",
+                  "aportes" : [ ]
+                } ]
+                """, java.nio.charset.StandardCharsets.UTF_8);
+
+        JsonCientificoRepository repositorio = new JsonCientificoRepository(archivo());
+
+        Cientifico legado = repositorio.buscarPorId("legado-1").orElseThrow();
+        assertNull(legado.getUrlReferencia());
+        assertEquals("Ada Lovelace", legado.getNombreCompleto());
+    }
+
+    @Test
     void cargar_conRegistroNulo_lanzaCatalogoException() throws IOException {
         Files.writeString(archivo(), "[null]");
 

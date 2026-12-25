@@ -204,6 +204,40 @@ class CientificoTest {
     }
 
     @Test
+    void constructor_conUrlReferenciaValida_laNormalizaYExpone() {
+        Cientifico cientifico = new Cientifico("id-1", "Nombre", "Nacionalidad", NACIMIENTO, null,
+                AreaConocimiento.FISICA, "Síntesis", List.of(),
+                "  https://es.wikipedia.org/wiki/Albert_Einstein  ");
+
+        assertEquals("https://es.wikipedia.org/wiki/Albert_Einstein",
+                cientifico.getUrlReferencia());
+    }
+
+    @Test
+    void constructor_sinUrlReferencia_quedaNull() {
+        assertNull(cientificoValido().getUrlReferencia());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"   "})
+    void constructor_urlReferenciaVaciaONula_quedaNull(String url) {
+        Cientifico cientifico = new Cientifico("id-1", "Nombre", "Nacionalidad", NACIMIENTO, null,
+                AreaConocimiento.FISICA, "Síntesis", List.of(), url);
+
+        assertNull(cientifico.getUrlReferencia());
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {
+            "file:///etc/passwd", "javascript:alert(1)", "ftp://example.com/ficha"})
+    void constructor_urlReferenciaInsegura_lanzaValidacionException(String url) {
+        assertThrows(ValidacionException.class, () ->
+                new Cientifico("id-1", "Nombre", "Nacionalidad", NACIMIENTO, null,
+                        AreaConocimiento.FISICA, "Síntesis", List.of(), url));
+    }
+
+    @Test
     void equals_y_hashCode_basadosEnId() {
         Cientifico c1 = new Cientifico("id-1", "Nombre A", "Nac A", NACIMIENTO, null,
                 AreaConocimiento.FISICA, "Síntesis A", List.of());

@@ -1,7 +1,9 @@
 package ui.gui;
 
+import exception.CatalogoException;
 import model.AporteCientifico;
 import model.Cientifico;
+import model.UrlReferencia;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -11,16 +13,20 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
+import java.net.URI;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -38,6 +44,7 @@ public class PanelFicha extends JPanel {
     private final JLabel area = new JLabel("Seleccione un científico del archivo");
     private final JLabel idCompleto = new JLabel(" ");
     private final JButton copiarId = new JButton("Copiar ID");
+    private final JButton botonBiografia = new JButton("Ver biografía completa ↗");
     private final TarjetaMeta metaNacionalidad = new TarjetaMeta("Nacionalidad");
     private final TarjetaMeta metaNacimiento = new TarjetaMeta("Nacimiento");
     private final TarjetaMeta metaEstado = new TarjetaMeta("Estado");
@@ -96,11 +103,23 @@ public class PanelFicha extends JPanel {
         filaId.add(copiarId);
         filaId.add(Box.createHorizontalGlue());
 
+        botonBiografia.setFont(TemaEditorial.fuenteCuerpoNegrita(12));
+        botonBiografia.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        botonBiografia.setFocusPainted(false);
+        botonBiografia.setBorderPainted(false);
+        botonBiografia.setContentAreaFilled(false);
+        botonBiografia.setAlignmentX(Component.LEFT_ALIGNMENT);
+        TemaEditorial.aplicarEstilo(botonBiografia, TemaEditorial.estiloEnlace());
+        botonBiografia.setVisible(false);
+        botonBiografia.addActionListener(e -> abrirBiografia());
+
         datos.add(nombre);
         datos.add(Box.createVerticalStrut(2));
         datos.add(area);
         datos.add(Box.createVerticalStrut(6));
         datos.add(filaId);
+        datos.add(Box.createVerticalStrut(4));
+        datos.add(botonBiografia);
         cabecera.add(datos, BorderLayout.CENTER);
         return cabecera;
     }
@@ -203,6 +222,7 @@ public class PanelFicha extends JPanel {
             area.setText("Seleccione un científico del archivo");
             idCompleto.setText(" ");
             copiarId.setEnabled(false);
+            botonBiografia.setVisible(false);
             avatar.actualizar("", TemaEditorial.TEXTO_ATENUADO);
             metaNacionalidad.setTexto(" ");
             metaNacimiento.setTexto(" ");
@@ -218,6 +238,7 @@ public class PanelFicha extends JPanel {
             area.setText(cientifico.getAreaPrincipal().getDescripcion());
             idCompleto.setText(cientifico.getId());
             copiarId.setEnabled(true);
+            botonBiografia.setVisible(UrlReferencia.esValida(cientifico.getUrlReferencia()));
             avatar.actualizar(PerfilVisualHelper.extraerIniciales(cientifico.getNombreCompleto()),
                     TemaEditorial.colorArea(cientifico.getAreaPrincipal()));
 
@@ -248,6 +269,47 @@ public class PanelFicha extends JPanel {
         }
         revalidate();
         repaint();
+    }
+
+    private void abrirBiografia() {
+        Cientifico cientifico = seleccionado;
+        if (cientifico == null) {
+            return;
+        }
+        final String url;
+        try {
+            url = UrlReferencia.normalizarYValidar(cientifico.getUrlReferencia());
+        } catch (CatalogoException e) {
+            alEstado.accept("[AVISO] Enlace de referencia inválido.");
+            return;
+        }
+        if (url == null) {
+            return;
+        }
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                if (Desktop.isDesktopSupported()
+                        && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                    Desktop.getDesktop().browse(new URI(url));
+                } else {
+                    throw new UnsupportedOperationException("Navegador no disponible");
+                }
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    alEstado.accept("[AVISO] Apertura del navegador interrumpida.");
+                } catch (Exception e) {
+                    alEstado.accept("[AVISO] No se pudo abrir el navegador en este entorno.");
+                }
+            }
+        }.execute();
     }
 
     private void copiarId() {

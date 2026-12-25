@@ -43,6 +43,7 @@ public class DialogoCientifico extends JDialog {
     private final JTextField campoNacimiento = new JTextField(10);
     private final JTextField campoDefuncion = new JTextField(10);
     private final JComboBox<AreaConocimiento> campoArea = new JComboBox<>(AreaConocimiento.values());
+    private final JTextField campoUrlReferencia = new JTextField(24);
     private final JTextArea campoSintesis = new JTextArea(4, 24);
     private final JButton botonGuardar = new JButton("Guardar");
     private final JButton botonCancelar = new JButton("Cancelar");
@@ -86,8 +87,10 @@ public class DialogoCientifico extends JDialog {
         agregarCampo(formulario, gbc, fila++, "Área principal:", campoArea);
         campoSintesis.setLineWrap(true);
         campoSintesis.setWrapStyleWord(true);
-        agregarCampo(formulario, gbc, fila, "Síntesis biográfica:",
+        agregarCampo(formulario, gbc, fila++, "Síntesis biográfica:",
                 new JScrollPane(campoSintesis));
+        agregarCampo(formulario, gbc, fila, "Enlace de referencia (Wikipedia / biografía):",
+                campoUrlReferencia);
 
         raiz.add(formulario, BorderLayout.CENTER);
 
@@ -106,7 +109,7 @@ public class DialogoCientifico extends JDialog {
         raiz.setBackground(TemaEditorial.FONDO_VENTANA);
         formulario.setBackground(TemaEditorial.FONDO_VENTANA);
         for (JTextField campo : new JTextField[]{campoNombre, campoNacionalidad,
-                campoNacimiento, campoDefuncion}) {
+                campoNacimiento, campoDefuncion, campoUrlReferencia}) {
             TemaEditorial.aplicarEstilo(campo, TemaEditorial.estiloCampoTexto());
         }
         TemaEditorial.aplicarEstilo(campoSintesis, TemaEditorial.estiloCampoTexto());
@@ -136,6 +139,8 @@ public class DialogoCientifico extends JDialog {
                 ? "" : existente.getFechaDefuncion().toString());
         campoArea.setSelectedItem(existente.getAreaPrincipal());
         campoSintesis.setText(existente.getSintesisBiografica());
+        campoUrlReferencia.setText(existente.getUrlReferencia() == null
+                ? "" : existente.getUrlReferencia());
     }
 
     private void guardar() {
@@ -148,11 +153,13 @@ public class DialogoCientifico extends JDialog {
             LocalDate defuncion = textoDefuncion.isEmpty() ? null : LocalDate.parse(textoDefuncion);
             AreaConocimiento area = (AreaConocimiento) campoArea.getSelectedItem();
             String sintesis = campoSintesis.getText().trim();
+            String urlReferencia = campoUrlReferencia.getText().trim();
 
             cientifico = existente == null
-                    ? new Cientifico(nombre, nacionalidad, nacimiento, defuncion, area, sintesis)
+                    ? new Cientifico(nombre, nacionalidad, nacimiento, defuncion, area, sintesis,
+                            urlReferencia)
                     : new Cientifico(existente.getId(), nombre, nacionalidad, nacimiento, defuncion,
-                            area, sintesis, existente.getAportes());
+                            area, sintesis, existente.getAportes(), urlReferencia);
         } catch (DateTimeParseException e) {
             mostrarError("Fecha inválida. Use el formato yyyy-MM-dd.");
             return;

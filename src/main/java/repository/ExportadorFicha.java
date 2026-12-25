@@ -63,8 +63,11 @@ public class ExportadorFicha {
                 .append("Defunción: ")
                 .append(cientifico.getFechaDefuncion() == null ? "N/A" : cientifico.getFechaDefuncion())
                 .append('\n')
-                .append("Síntesis: ").append(cientifico.getSintesisBiografica()).append('\n')
-                .append('\n')
+                .append("Síntesis: ").append(cientifico.getSintesisBiografica()).append('\n');
+        if (cientifico.getUrlReferencia() != null) {
+            sb.append("Referencia: ").append(cientifico.getUrlReferencia()).append('\n');
+        }
+        sb.append('\n')
                 .append("[ ÁREA DE CONOCIMIENTO ]\n")
                 .append("Área principal: ").append(cientifico.getAreaPrincipal()).append('\n')
                 .append('\n')
