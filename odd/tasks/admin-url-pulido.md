@@ -22,7 +22,7 @@
 - T1 [S1-S4] — inline — tdd RED (compilación sin `UrlReferencia`/`getUrlReferencia`) → GREEN — commit `7601db5`
 - T2 [S5-S6] — inline — tdd RED (`AutenticadorAdmin` ausente) → GREEN — commit `ae70947`
 - T3 [S7-S9] — inline — tdd RED (`formatearCantidad*`/`seleccionarPrimero` ausentes) → GREEN — commit `5263ffa`
-- T4 [S10] — inline — docs + gates (185 tests) + judgment-day — commit docs + ledger pendiente
+- T4 [S10] — inline — docs + gates (188 tests) + judgment-day ronda 1 + corrección (JD-1 `297cf91`, JD-2 `50a87b8`, JD-3 `7aa8530`) — re-juicio pendiente
 
 ## Log
 
@@ -78,7 +78,24 @@ Actualiza `.opencode/skills/desktop-gui-design/SKILL.md` y corrige los defectos 
 | JD-1 | WARNING / CRITICAL | Contradicción de severidad — escalado | `MenuAdministrador.java:139-140` edita con el constructor de 8 args y borra la `urlReferencia` existente al actualizar por `--cli`. Confirmado determinísticamente por ambos; A lo clasifica WARNING y B CRITICAL. |
 | JD-2 | WARNING / WARNING | Confirmado WARNING (info) | `PanelFicha.java:131-136`: el avatar en `BorderLayout.WEST` se estira a la altura del encabezado cuando aparece el botón de biografía; `PanelFichaTest` solo valida min/pref/max, no bounds reales. |
 | JD-3 | WARNING / WARNING | Confirmado WARNING; causalidad contradictoria (A: pre-existing, B: introduced) | `CatalogoViewModel.java:24` sigue con `rol = ADMINISTRADOR` por defecto; `VentanaPrincipal` lo corrige explícitamente, pero el modelo headless falla abierto. Pre-existente a este bloque. |
-| JD-4 | WARNING / — | Sospechoso (un solo juez) — no se auto-corrige | `AutenticadorAdminTest.java:23,50,66,67` contiene el literal `admin2026` como contraseña demo del test; producción solo guarda el hash. |
+| JD-4 | WARNING / — | Descartado — riesgo aceptado para la demo (no es falso positivo) | `AutenticadorAdminTest.java:23,50,66,67` contiene el literal `admin2026` como contraseña demo esperada por diseño del test; producción solo guarda el hash SHA-256. No se modifica el test. |
 
 **Conteo ronda 1:** `confirmed severe = 0`, `confirmed warnings = 2`, `suspect = 1`, `contradictions = 2` (severidad JD-1, causalidad JD-3), `info = 1`.
 **Veredicto preliminar:** `JUDGMENT: ESCALATED ⚠️` — JD-1 es pérdida silenciosa de datos en `--cli` y requiere decisión humana antes de la ronda 1 de corrección.
+
+### Corrección — Ronda 1 (2026-12-25, autorizada por el usuario)
+
+| ID | Disposición | Commit | Evidencia |
+| --- | --- | --- | --- |
+| JD-1 | Corregido | `297cf91` | `MenuAdministrador.java:139-140` ahora usa el constructor de 9 args con `actual.getUrlReferencia()`. Test E2E `MenuPrincipalE2ETest#flujoAdministrador_actualizarConservaUrlReferencia`: RED (`urlReferencia` era `null`) → GREEN. |
+| JD-2 | Corregido | `50a87b8` | `PanelFicha.crearCabecera()` envuelve el avatar en un `JPanel` transparente con `GridBagLayout` de `80×80` fijo y anclaje `NORTHWEST`. Test de layout `PanelFichaTest#avatarMantieneOchentaPorOchentaAlMostrarElEnlaceDeBiografia`: RED (alto `103`) → GREEN (`80×80`). |
+| JD-3 | Corregido | `7aa8530` | `CatalogoViewModel` inicia en `RolUsuario.INVESTIGADOR` (fail-closed). Las pruebas que asumen escritura (`rolAdministrador_conSeleccion_habilitaEscritura`, `sinSeleccion_noHayAccionesSobreRegistro`, `puedeRemoverAporte_soloSiElSeleccionadoTieneAportes`, `alLiberarOcupado_seRestauraLaHabilitacionSegunElEstado`) asignan `ADMINISTRADOR` explícitamente sin quitar aserciones; test nuevo `rolInicial_esInvestigadorYFallaCerrado`: RED (`Administrador`) → GREEN. |
+| JD-4 | Descartado — riesgo aceptado para la demo | — | No se modifica `AutenticadorAdminTest`; el literal `admin2026` es la clave demo esperada por el test y producción solo almacena el hash SHA-256. |
+
+**Usos del constructor de 8 argumentos de `Cientifico`:** el único uso en producción es `MenuAdministrador.java:139` (corregido); los demás usos están en tests y fixtures que crean científicos sin URL de forma intencional. `DialogoCientifico` y la persistencia JSON conservan `urlReferencia` (constructor de 9 argumentos).
+
+**Auditoría de acceso admin (JD-3):** las operaciones de escritura de la GUI se restringen únicamente en la capa UI: `VentanaPrincipal` deshabilita botones con `modelo.puede*()` y cada handler vuelve a comprobar `modelo.puede*()` antes de mutar (`VentanaPrincipal.java:537-608`). `CatalogoService` y el dominio no tienen autorización propia; el modo `--cli` (`MenuPrincipal`) no autentica y permite elegir Administrador directamente. No existe otra barrera fuera de la UI.
+
+**Gates de la corrección:** `mvn test -q` exit 0 (188 tests), `mvn compile -q` exit 0, `service` sin imports Swing/AWT, `git status` limpio.
+
+**Próximo paso:** re-juicio acotado (ronda 1 de corrección) con los dos jueces ciegos sobre el delta `596a819..7aa8530`; no hacer merge a `main` hasta mostrar el veredicto.
