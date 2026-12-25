@@ -24,6 +24,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -105,6 +106,9 @@ public class VentanaPrincipal extends JFrame {
         setMinimumSize(new Dimension(960, 600));
         construirUi();
         sincronizarListaTarjetas();
+        modelo.seleccionarPrimero();
+        sincronizarTarjetasDesdeModelo();
+        sincronizarTablaDesdeModelo();
         aplicarEstadoSesion();
         actualizarDetalle();
         actualizarBotones();
@@ -132,8 +136,10 @@ public class VentanaPrincipal extends JFrame {
         JPanel cabecera = new JPanel();
         cabecera.setLayout(new BoxLayout(cabecera, BoxLayout.Y_AXIS));
         cabecera.setBackground(TemaEditorial.FONDO_VENTANA);
-        cabecera.setBorder(new EmptyBorder(TemaEditorial.ESPACIO_M, TemaEditorial.ESPACIO_M,
-                TemaEditorial.ESPACIO_S, TemaEditorial.ESPACIO_M));
+        cabecera.setBorder(BorderFactory.createCompoundBorder(
+                new MatteBorder(0, 0, 1, 0, TemaEditorial.BORDE_SUBTIL),
+                new EmptyBorder(TemaEditorial.ESPACIO_M, TemaEditorial.ESPACIO_M,
+                        TemaEditorial.ESPACIO_S, TemaEditorial.ESPACIO_M)));
         cabecera.add(crearFilaMarcaYFiltros());
         cabecera.add(Box.createVerticalStrut(TemaEditorial.ESPACIO_XS));
         cabecera.add(crearFilaAcciones());
@@ -144,7 +150,6 @@ public class VentanaPrincipal extends JFrame {
         JPanel fila = new JPanel(new GridBagLayout());
         fila.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_XS);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.gridy = 0;
 
@@ -163,6 +168,7 @@ public class VentanaPrincipal extends JFrame {
         gbc.gridx = 0;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_L + TemaEditorial.ESPACIO_S);
         fila.add(marca, gbc);
 
         campoBusqueda.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT,
@@ -172,10 +178,12 @@ public class VentanaPrincipal extends JFrame {
         gbc.gridx = 1;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_S);
         fila.add(campoBusqueda, gbc);
 
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_XS);
         gbc.gridx = 2;
         fila.add(etiqueta("Área:"), gbc);
         gbc.gridx = 3;
@@ -184,7 +192,7 @@ public class VentanaPrincipal extends JFrame {
         botonAccesoAdmin.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         botonAccesoAdmin.setFocusPainted(false);
         gbc.gridx = 4;
-        gbc.insets = new Insets(0, 0, 0, 0);
+        gbc.insets = new Insets(0, TemaEditorial.ESPACIO_XS, 0, 0);
         fila.add(botonAccesoAdmin, gbc);
         return fila;
     }
@@ -327,6 +335,7 @@ public class VentanaPrincipal extends JFrame {
         JScrollPane scroll = new JScrollPane(panelFicha);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(TemaEditorial.FONDO_VENTANA);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         return scroll;
     }
@@ -532,7 +541,7 @@ public class VentanaPrincipal extends JFrame {
         botonRemoverAporte.setEnabled(modelo.puedeRemoverAporte());
         botonExportar.setEnabled(modelo.puedeExportar());
         progreso.setVisible(modelo.estaOcupado());
-        contador.setText(modelo.visibles() + " científicos encontrados");
+        contador.setText(PerfilVisualHelper.formatearCantidadCientificos(modelo.visibles()));
         estadoConteo.setText("Mostrando " + modelo.visibles() + " de " + modelo.total());
     }
 

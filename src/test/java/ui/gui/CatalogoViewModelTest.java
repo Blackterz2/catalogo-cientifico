@@ -186,6 +186,34 @@ class CatalogoViewModelTest {
     }
 
     @Test
+    void seleccionarPrimero_conCatalogoNoVacio_seleccionaElPrimerVisible() {
+        modelo.seleccionarPrimero();
+
+        assertNotNull(modelo.getSeleccionado());
+        assertEquals("id-1", modelo.getSeleccionado().getId());
+    }
+
+    @Test
+    void seleccionarPrimero_respetaElFiltroActivo() {
+        modelo.setTextoFiltro("einstein");
+
+        modelo.seleccionarPrimero();
+
+        assertNotNull(modelo.getSeleccionado());
+        assertEquals("id-2", modelo.getSeleccionado().getId());
+    }
+
+    @Test
+    void seleccionarPrimero_conCatalogoVacio_quedaSinSeleccion() {
+        CatalogoService vacio = new CatalogoService(new InMemoryCientificoRepository());
+        CatalogoViewModel modeloVacio = new CatalogoViewModel(vacio);
+
+        modeloVacio.seleccionarPrimero();
+
+        assertNull(modeloVacio.getSeleccionado());
+    }
+
+    @Test
     void rolNulo_caeEnInvestigadorYSinEscritura() {
         modelo.seleccionar(0);
 

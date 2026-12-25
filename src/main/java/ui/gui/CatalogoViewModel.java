@@ -69,6 +69,14 @@ public class CatalogoViewModel {
                 : null;
     }
 
+    /**
+     * Selecciona el primer científico visible según los filtros activos, o
+     * limpia la selección si no hay visibles.
+     */
+    public void seleccionarPrimero() {
+        seleccionar(tableModel.getRowCount() > 0 ? 0 : -1);
+    }
+
     private void aplicarFiltros() {
         String consulta = textoFiltro.toLowerCase(Locale.ROOT);
         List<Cientifico> visibles = todos.stream()

@@ -92,8 +92,8 @@ public class TarjetaCientificoRenderer extends JPanel implements ListCellRendere
                 vigente ? TemaEditorial.VIGENTE : TemaEditorial.FALLECIDO,
                 vigente ? TemaEditorial.VIGENTE_FONDO : TemaEditorial.FALLECIDO_FONDO);
 
-        agregarPildora(value.getAportes().size() + " aportes", TemaEditorial.TEXTO_SECUNDARIO,
-                TemaEditorial.SUPERFICIE_SECUNDARIA);
+        agregarPildora(PerfilVisualHelper.formatearCantidadAportes(value.getAportes().size()),
+                TemaEditorial.TEXTO_SECUNDARIO, TemaEditorial.SUPERFICIE_SECUNDARIA);
         pildoras.add(Box.createHorizontalGlue());
 
         this.seleccionada = isSelected;
