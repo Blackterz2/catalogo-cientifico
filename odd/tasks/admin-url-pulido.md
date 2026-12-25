@@ -65,3 +65,20 @@ Actualiza `.opencode/skills/desktop-gui-design/SKILL.md` y corrige los defectos 
 2. Verifica que `service` siga sin imports de Swing/AWT y que `git status` esté limpio.
 3. Haz commits atómicos en `feat/admin-url-pulido` (separando modelo/url, autenticación admin y pulido visual).
 4. Ejecuta `@judgment-day` con dos jueces ciegos sobre el delta de esta rama y muéstrame el ledger antes de hacer merge a `main`.
+
+---
+
+## Ledger Judgment Day — Ronda 1 (2026-12-25)
+
+**Target congelado:** `85562d149c77c19640016cd1c54664ad10e90edd` (tree `4c015b85718656e02f70bfcded716f4dc3a7661d`), delta `439a759..85562d1`.
+**Jueces:** `judge A` (`ses_d51917459ffeeqzFNPfb2apSey`) y `judge B` (`ses_d51917457ffeyvg5n0v6zlb3ru`), ambos read-only, mismo alcance y criterios, completados.
+
+| ID | Severidad A/B | Estado | Hallazgo |
+| --- | --- | --- | --- |
+| JD-1 | WARNING / CRITICAL | Contradicción de severidad — escalado | `MenuAdministrador.java:139-140` edita con el constructor de 8 args y borra la `urlReferencia` existente al actualizar por `--cli`. Confirmado determinísticamente por ambos; A lo clasifica WARNING y B CRITICAL. |
+| JD-2 | WARNING / WARNING | Confirmado WARNING (info) | `PanelFicha.java:131-136`: el avatar en `BorderLayout.WEST` se estira a la altura del encabezado cuando aparece el botón de biografía; `PanelFichaTest` solo valida min/pref/max, no bounds reales. |
+| JD-3 | WARNING / WARNING | Confirmado WARNING; causalidad contradictoria (A: pre-existing, B: introduced) | `CatalogoViewModel.java:24` sigue con `rol = ADMINISTRADOR` por defecto; `VentanaPrincipal` lo corrige explícitamente, pero el modelo headless falla abierto. Pre-existente a este bloque. |
+| JD-4 | WARNING / — | Sospechoso (un solo juez) — no se auto-corrige | `AutenticadorAdminTest.java:23,50,66,67` contiene el literal `admin2026` como contraseña demo del test; producción solo guarda el hash. |
+
+**Conteo ronda 1:** `confirmed severe = 0`, `confirmed warnings = 2`, `suspect = 1`, `contradictions = 2` (severidad JD-1, causalidad JD-3), `info = 1`.
+**Veredicto preliminar:** `JUDGMENT: ESCALATED ⚠️` — JD-1 es pérdida silenciosa de datos en `--cli` y requiere decisión humana antes de la ronda 1 de corrección.
