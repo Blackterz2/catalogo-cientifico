@@ -132,8 +132,18 @@ public class PanelFicha extends JPanel implements Scrollable {
         JPanel cabecera = new JPanel(new BorderLayout(16, 0));
         cabecera.setOpaque(false);
         cabecera.setAlignmentX(Component.LEFT_ALIGNMENT);
-        avatar.setAlignmentX(Component.LEFT_ALIGNMENT);
-        cabecera.add(avatar, BorderLayout.WEST);
+        JPanel contenedorAvatar = new JPanel(new GridBagLayout());
+        contenedorAvatar.setOpaque(false);
+        contenedorAvatar.setPreferredSize(new Dimension(TAMANO_AVATAR, TAMANO_AVATAR));
+        contenedorAvatar.setMinimumSize(new Dimension(TAMANO_AVATAR, TAMANO_AVATAR));
+        contenedorAvatar.setMaximumSize(new Dimension(TAMANO_AVATAR, TAMANO_AVATAR));
+        contenedorAvatar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        GridBagConstraints gbcAvatar = new GridBagConstraints();
+        gbcAvatar.anchor = GridBagConstraints.NORTHWEST;
+        gbcAvatar.weightx = 1;
+        gbcAvatar.weighty = 1;
+        contenedorAvatar.add(avatar, gbcAvatar);
+        cabecera.add(contenedorAvatar, BorderLayout.WEST);
 
         JPanel datos = new JPanel();
         datos.setLayout(new BoxLayout(datos, BoxLayout.Y_AXIS));

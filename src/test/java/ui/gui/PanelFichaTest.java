@@ -35,6 +35,15 @@ class PanelFichaTest {
         return encontrados;
     }
 
+    private static void layout(Component componente) {
+        if (componente instanceof Container contenedor) {
+            contenedor.doLayout();
+            for (Component hijo : contenedor.getComponents()) {
+                layout(hijo);
+            }
+        }
+    }
+
     private static JButton botonConTexto(Container raiz, String texto) {
         return buscar(raiz, JButton.class).stream()
                 .filter(b -> texto.equals(b.getText()))
@@ -63,6 +72,20 @@ class PanelFichaTest {
         assertEquals(new Dimension(80, 80), avatar.getPreferredSize());
         assertEquals(new Dimension(80, 80), avatar.getMinimumSize());
         assertEquals(new Dimension(80, 80), avatar.getMaximumSize());
+    }
+
+    @Test
+    void avatarMantieneOchentaPorOchentaAlMostrarElEnlaceDeBiografia() {
+        PanelFicha panel = new PanelFicha(mensaje -> {
+        });
+        panel.setCientifico(cientifico("https://es.wikipedia.org/wiki/Marie_Curie"));
+        panel.setSize(800, 600);
+
+        layout(panel);
+
+        AvatarTipografico avatar = buscar(panel, AvatarTipografico.class).get(0);
+        assertEquals(80, avatar.getWidth());
+        assertEquals(80, avatar.getHeight());
     }
 
     @Test
