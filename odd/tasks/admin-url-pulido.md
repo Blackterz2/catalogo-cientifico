@@ -98,4 +98,4 @@ Actualiza `.opencode/skills/desktop-gui-design/SKILL.md` y corrige los defectos 
 
 **Gates de la corrección:** `mvn test -q` exit 0 (188 tests), `mvn compile -q` exit 0, `service` sin imports Swing/AWT, `git status` limpio.
 
-**Próximo paso:** re-juicio acotado (ronda 1 de corrección) con los dos jueces ciegos sobre el delta `596a819..7aa8530`; no hacer merge a `main` hasta mostrar el veredicto.
+**Re-juicio acotado (ronda 1 de corrección):** los jueces ciegos `jd-judge-a` (`ses_d516fa16effep41U7YBujnc69E`) y `jd-judge-b` (`ses_d516fa16cffeVh3lAKR33g0NFT`) revisaron únicamente el ledger congelado (`9e7becf:odd/tasks/admin-url-pulido.md`) y el delta inmutable `596a819..7aa8530`; ambos devolvieron `findings: []`, sin defectos causados por las correcciones. `confirmed severe = 0`, `suspect = 0`, `contradictions = 0`, `info = 4` (JD-1..JD-3 corregidos, JD-4 descartado). **Veredicto: `JUDGMENT: APPROVED ✅`.** Sin merge a `main`; la entrega queda bajo decisión humana.
