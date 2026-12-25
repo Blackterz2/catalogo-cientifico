@@ -21,7 +21,7 @@ public class CatalogoViewModel {
 
     private String textoFiltro = "";
     private AreaConocimiento areaFiltro;
-    private RolUsuario rol = RolUsuario.ADMINISTRADOR;
+    private RolUsuario rol = RolUsuario.INVESTIGADOR;
     private Cientifico seleccionado;
     private boolean ocupado;
 
