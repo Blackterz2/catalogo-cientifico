@@ -1,0 +1,67 @@
+# Feature: Acceso Admin, Enlace Biográfico y Pulido Visual
+
+**Branch:** `feat/admin-url-pulido` (desde tag `v1.0-editorial` / `439a759`)
+**Runner:** `.\apache-maven-3.9.9\bin\mvn.cmd test -q` y `compile -q`
+**Política:** TDD estricto, `@lean-core` (sin dependencias nuevas), `@work-unit-commits`, cierre con `@judgment-day` (dos jueces ciegos, regla del proyecto al tocar Java).
+
+## Specs
+
+- **S1** (modelo `urlReferencia`): Campo opcional `urlReferencia` (`String`, `null` o vacío) en `Cientifico`; retrocompatibilidad total con constructores existentes, tests previos y JSON sin la propiedad. Si no está vacío debe ser URI válida con esquema exclusivamente `http` o `https` y host no vacío; rechazar `file:`, `javascript:`, `ftp:`, etc. con `CatalogoException` (dominio/servicio y antes de abrir el navegador). Texto vacío equivale a `null`.
+- **S2** (persistencia y exportación): `ExportadorFicha` incluye línea `Referencia: <url>` cuando exista (no cuando no). JSON round-trip conserva `urlReferencia`; archivo legado sin la propiedad carga con `null`.
+- **S3** (formulario GUI): `DialogoCientifico` permite ingresar/editar `"Enlace de referencia (Wikipedia / biografía)"`; lo pasa a los constructores de `Cientifico` tanto en alta como en edición.
+- **S4** (enlace en ficha): `PanelFicha` muestra botón/enlace limpio `Ver biografía completa ↗` solo cuando el seleccionado tiene URL válida; al pulsar valida la URL y abre el navegador del sistema con `Desktop.getDesktop().browse(URI)` de forma segura y sin congelar el EDT ni lanzar stacktraces.
+- **S5** (modo consulta por defecto): Eliminar `JComboBox` de rol de la cabecera. La aplicación inicia siempre en `RolUsuario.INVESTIGADOR`; ocultar por completo (`setVisible(false)`) la barra de acciones de administrador (`+ Nuevo Científico`, `Editar Ficha`, `Eliminar`, `+ Agregar Aporte`, `Eliminar Aporte`). En consulta quedan búsqueda, filtro por área, vista Tarjetas/Tabla, ficha, `Exportar Ficha` y enlace externo. Botón discreto `Acceso Admin` en la esquina superior derecha.
+- **S6** (auth admin): `AutenticadorAdmin` testeable headless sin dependencias externas; SHA-256 con `MessageDigest` y comparación en tiempo constante (`MessageDigest.isEqual`); lee hash esperado de `CATALOGO_ADMIN_HASH` si está definida, si no usa SHA-256 de `admin2026` (sin contraseña en texto plano en el código Java). `DialogoLoginAdmin` modal con `JPasswordField`. Al autenticar: rol a `ADMINISTRADOR`, mostrar barra admin, botón pasa a `Cerrar sesión`; al cerrar sesión volver a `INVESTIGADOR` y ocultar barra. Tests unitarios headless: clave correcta, incorrecta, nula/vacía, override por hash y estado de rol.
+- **S7** (pulido `PanelFicha`): contenedor del `JScrollPane` implementa `Scrollable` con `getScrollableTracksViewportWidth() == true`; todos los bloques hijos con `alignmentX == Component.LEFT_ALIGNMENT` uniforme; sin columna fantasma ni scroll horizontal. Perfil dentro de superficie blanca `#FFFFFF` con borde `#E5E0D5` y padding uniforme `20 px`.
+- **S8** (avatar y estado vacío): `AvatarTipografico` fijo `80×80` (`preferredSize`, `minimumSize`, `maximumSize`) sin deformarse al maximizar. Estado vacío real con `CardLayout`: sin selección muestra vista vacía limpia y centrada, sin cajas vacías ni avatar `?`. Al iniciar la app, seleccionar automáticamente el primer científico si el catálogo no está vacío.
+- **S9** (pluralización y cabecera): `"1 aportes"` → `"1 aporte"` y `"1 científicos"` → `"1 científico"` (con test en `PerfilVisualHelperTest`). Mayor respiro horizontal entre el título `"Catálogo Biográfico Científico"` y la barra de búsqueda; separar cabecera del contenido con borde inferior sutil `#E5E0D5`.
+- **S10** (skill y gates): actualizar `.opencode/skills/desktop-gui-design/SKILL.md`. `mvn test -q` y `mvn compile -q` con exit 0, todos los tests previos (144) + nuevos en verde. `service` sin imports de Swing/AWT. `git status` limpio. Commits atómicos en `feat/admin-url-pulido` (modelo/url, auth admin, pulido visual). `@judgment-day` con dos jueces ciegos sobre el delta de la rama, ledger mostrado antes de cualquier merge a `main`.
+
+## Tasks
+
+- T1 [S1-S4] — inline — tdd RED (compilación sin `UrlReferencia`/`getUrlReferencia`) → GREEN — commit `7601db5`
+- T2 [S5-S6] — inline — tdd RED (`AutenticadorAdmin` ausente) → GREEN — commit `ae70947`
+- T3 [S7-S9] — inline — tdd RED (`formatearCantidad*`/`seleccionarPrimero` ausentes) → GREEN — commit `5263ffa`
+- T4 [S10] — inline — docs + gates (185 tests) + judgment-day — commit docs + ledger pendiente
+
+## Log
+
+### L1 — Solicitud original del usuario (verbatim, 2026-12-25)
+
+# BLOQUE NUEVO (RAMA `feat/admin-url-pulido`): ACCESO ADMIN, ENLACE BIOGRÁFICO Y PULIDO VISUAL
+
+Estamos en una rama aislada partiendo del tag `v1.0-editorial` (`439a759`). Aplica TDD estricto, `@lean-core` (cero dependencias nuevas en `pom.xml`), `@work-unit-commits` y al cerrar ejecuta `@judgment-day` con dos jueces ciegos (regla del proyecto al tocar código Java). Prohibido romper los 144 tests existentes o el modo `--cli`.
+
+## 1. Campo opcional `urlReferencia` (modelo + persistencia + exportación + seguridad)
+- Agrega el campo opcional `urlReferencia` (`String`, puede ser `null` o vacío) en `Cientifico`, manteniendo 100% compatibilidad hacia atrás con constructores existentes, tests previos y archivos `catalogo.json` que no tengan esa propiedad.
+- Crea una validación estricta (en dominio/servicio y antes de abrir el navegador): si `urlReferencia` no está vacío, debe ser una URI sintácticamente válida cuyo esquema sea exclusivamente `http` o `https` con host no vacío (rechazar `file:`, `javascript:`, `ftp:`, etc. con `CatalogoException`).
+- Actualiza `ExportadorFicha` para incluir la línea `Referencia: <url>` cuando exista.
+- Actualiza `DialogoCientifico` para permitir ingresar/editar el campo opcional `"Enlace de referencia (Wikipedia / biografía)"`.
+- En `PanelFicha`, muestra un botón/enlace limpio (`Ver biografía completa ↗`) **solo cuando el científico tenga URL válida**, que abra el navegador del sistema con `Desktop.getDesktop().browse(URI)` dentro de un `try/catch` seguro (sin congelar ni lanzar stacktraces).
+- Cubre todo con tests unitarios (URL válida http/https, rechazo de `file://` y `javascript:`, retrocompatibilidad JSON sin `urlReferencia` y exportación).
+
+## 2. Separación real de roles — Opción A (Modo Consulta por defecto + Login Admin)
+- Elimina el `JComboBox` de `Rol` de la cabecera de `VentanaPrincipal`.
+- La aplicación debe iniciar siempre en modo `RolUsuario.INVESTIGADOR` (consulta para estudiantes):
+  - **Oculta por completo (`setVisible(false)`)** la barra de acciones de administrador (`+ Nuevo Científico`, `Editar Ficha`, `Eliminar`, `+ Agregar Aporte`, `Eliminar Aporte`). El usuario/estudiante solo ve búsqueda, filtro por área, vista `Tarjetas/Tabla`, ficha biográfica, `Exportar Ficha` y el enlace externo.
+  - En la esquina superior derecha coloca un botón discreto **`Acceso Admin`**.
+- Implementa `AutenticadorAdmin` (testeable headless, sin dependencias externas):
+  - Valida la contraseña ingresada usando `MessageDigest` (`SHA-256`) y comparación en tiempo constante (`MessageDigest.isEqual`).
+  - Lee el hash esperado desde la variable de entorno `CATALOGO_ADMIN_HASH` si está definida; si no, usa el hash SHA-256 de la clave de demostración `admin2026` (nunca guardar la contraseña en texto plano en el código Java).
+  - Agrega un diálogo modal limpio (`DialogoLoginAdmin`) con `JPasswordField`.
+  - Al autenticarse correctamente, cambia `CatalogoViewModel` a `RolUsuario.ADMINISTRADOR`, muestra la barra de acciones de administrador y cambia el botón de cabecera a **`Cerrar sesión`** (al cerrar sesión vuelve a `INVESTIGADOR` y oculta nuevamente la barra de gestión).
+- Agrega tests unitarios headless para `AutenticadorAdmin` (clave correcta, incorrecta, nula/vacía y override por hash) y estado de rol.
+
+## 3. Pulido visual de `PanelFicha` y `VentanaPrincipal` (corregir fallos de la captura)
+Actualiza `.opencode/skills/desktop-gui-design/SKILL.md` y corrige los defectos reales detectados en pantalla:
+1. **Eliminar columna fantasma y scroll horizontal:** Haz que el contenedor interno del `JScrollPane` de `PanelFicha` implemente `Scrollable` con `getScrollableTracksViewportWidth() == true` y garantiza `setAlignmentX(Component.LEFT_ALIGNMENT)` uniforme en todos los bloques hijos, de modo que encabezado, metadatos `2×2`, síntesis y aportes/línea de tiempo compartan exactamente el mismo margen izquierdo y nunca generen scroll horizontal.
+2. **Encapsular ficha en tarjeta editorial:** Renderiza el perfil dentro de una superficie blanca (`#FFFFFF`) con borde `#E5E0D5` y padding uniforme (`20 px`).
+3. **Avatar cuadrado fijo:** Fija `preferredSize`, `minimumSize` y `maximumSize` de `AvatarTipografico` en `80×80 px` para evitar que se deforme verticalmente al maximizar la ventana.
+4. **Estado vacío real (`CardLayout`) y selección inicial:** Si no hay selección, muestra una vista vacía limpia y centrada (sin cajas vacías ni avatar `?`). Al iniciar la app, selecciona automáticamente el primer científico si el catálogo no está vacío.
+5. **Pluralización y cabecera:** Corrige `"1 aportes"` → `"1 aporte"` y `"1 científicos"` → `"1 científico"` (con test en `PerfilVisualHelperTest`), da mayor respiro horizontal entre el título `"Catálogo Biográfico Científico"` y la barra de búsqueda, y separa visualmente la cabecera del contenido con un borde inferior sutil `#E5E0D5`.
+
+## 4. Gates, auditoría y entrega
+1. Ejecuta `.\apache-maven-3.9.9\bin\mvn.cmd test -q` y `compile -q` (`exit code 0`, todos los tests previos + los nuevos en verde).
+2. Verifica que `service` siga sin imports de Swing/AWT y que `git status` esté limpio.
+3. Haz commits atómicos en `feat/admin-url-pulido` (separando modelo/url, autenticación admin y pulido visual).
+4. Ejecuta `@judgment-day` con dos jueces ciegos sobre el delta de esta rama y muéstrame el ledger antes de hacer merge a `main`.

@@ -73,6 +73,29 @@
 - [x] `PLAN_EJECUTADO.md` + commit final de documentación
 - [x] Regresión final completa: 76 tests, 0 fallos, benchmark 52 ms (etapa CLI)
 - [x] Cierre Fase 6 (GUI): 130 tests Surefire, 0 fallos, benchmark 47 ms; G1–G6 resueltos
+- [x] Rediseño editorial cálido (Fase 6.2, tag `v1.0-editorial`): 144 tests Surefire, 0 fallos
+
+---
+
+## Bloque nuevo: `feat/admin-url-pulido` (desde `v1.0-editorial` / `439a759`)
+
+- [x] `Cientifico.urlReferencia` opcional con retrocompatibilidad total de constructores y JSON
+- [x] `UrlReferencia`: solo URI `http`/`https` con host no vacío; rechazo de `file:`, `javascript:`, `ftp:`, etc.
+- [x] `ExportadorFicha` incluye `Referencia: <url>` solo cuando existe
+- [x] `DialogoCientifico` permite ingresar/editar `"Enlace de referencia (Wikipedia / biografía)"`
+- [x] `PanelFicha` muestra `Ver biografía completa ↗` solo con URL válida y abre en segundo plano con `Desktop.browse`
+- [x] Modo consulta por defecto (`RolUsuario.INVESTIGADOR`) y barra de gestión oculta (`setVisible(false)`)
+- [x] `AutenticadorAdmin` SHA-256 + `MessageDigest.isEqual` + override `CATALOGO_ADMIN_HASH` + `DialogoLoginAdmin`
+- [x] Botón de cabecera `Acceso Admin` / `Cerrar sesión` con alternancia de rol
+- [x] `PanelFicha` implementa `Scrollable` (ancho trackeado), sin scroll horizontal y con alineación izquierda uniforme
+- [x] Ficha dentro de tarjeta blanca (`#FFFFFF`), borde `#E5E0D5`, padding `20 px`
+- [x] `AvatarTipografico` de ficha fijo en `80×80 px`
+- [x] Estado vacío real con `CardLayout`; selección automática del primer científico al iniciar
+- [x] Pluralización `1 aporte` / `1 científico` (`PerfilVisualHelper` + tests)
+- [x] Cabecera con mayor respiro horizontal y borde inferior sutil `#E5E0D5`
+- [x] `desktop-gui-design/SKILL.md` actualizado
+- [x] Gate: `mvn test -q` → 185 tests, 0 fallos; `mvn compile -q` → exit 0; `service` sin imports Swing/AWT
+- [ ] `@judgment-day` con dos jueces ciegos sobre el delta de la rama → pendiente al congelar este commit
 
 ---
 

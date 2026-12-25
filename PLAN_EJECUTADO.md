@@ -299,3 +299,46 @@ tercera ronda de judgment-day.
 - Observaciones abiertas no bloqueantes: F4 (unificar excepción de duplicados de aportes),
   F6 (benchmark menos flaky) y SEC-06 (límite de longitud de entrada). Ninguna afecta los
   requisitos verificables de `SPEC.md`.
+
+---
+
+## 8. Bloque nuevo: `feat/admin-url-pulido` (rama aislada desde `v1.0-editorial`)
+
+Objetivo: acceso admin real con modo consulta por defecto, enlace biográfico validado y pulido
+visual de la ficha, sin dependencias nuevas (`pom.xml` intacto) y sin romper los 144 tests previos.
+
+### 8.1 Implementación
+
+- **Modelo y persistencia:** `Cientifico.urlReferencia` opcional (constructores previos intactos),
+  normalización/validación estricta en `model.UrlReferencia` (solo `http`/`https` con host) y
+  mixin Jackson con `urlReferencia`; JSON legado sin la propiedad carga con `null`.
+- **Exportación:** `ExportadorFicha` agrega `Referencia: <url>` únicamente si existe.
+- **Formulario y ficha:** `DialogoCientifico` incorpora `"Enlace de referencia (Wikipedia / biografía)"`;
+  `PanelFicha` muestra `Ver biografía completa ↗` solo con URL válida y abre el navegador en un
+  `SwingWorker` con validación previa y manejo seguro de errores.
+- **Roles:** se elimina el selector de rol de la cabecera; la app arranca en `INVESTIGADOR` con la
+  barra de gestión oculta y `Exportar Ficha` visible. `AutenticadorAdmin` valida con SHA-256 y
+  `MessageDigest.isEqual`, leyendo `CATALOGO_ADMIN_HASH` o el hash demo (sin contraseña en texto
+  plano). `DialogoLoginAdmin` usa `JPasswordField`; el botón alterna `Acceso Admin` / `Cerrar sesión`.
+- **Pulido visual:** `PanelFicha` implementa `Scrollable` (`getScrollableTracksViewportWidth() == true`)
+  con alineación izquierda uniforme; tarjeta blanca con borde `#E5E0D5` y padding de `20 px`;
+  avatar fijo `80×80`; estado vacío centrado con `CardLayout`; selección inicial automática del
+  primer científico visible; pluralización `1 aporte` / `1 científico`; cabecera con respiro
+  horizontal y borde inferior `#E5E0D5`.
+
+### 8.2 Commits de la rama
+
+- `7601db5` — `feat(model): agregar urlReferencia validada con persistencia y exportacion`
+- `ae70947` — `feat(gui): separar modo consulta y acceso administrador autenticado`
+- `5263ffa` — `feat(gui): pulir ficha editorial, estado vacio y pluralizacion`
+- Commit de documentación de este bloque (ver `git log`).
+
+### 8.3 Evidencia de gates
+
+- `.\apache-maven-3.9.9\bin\mvn.cmd test -q` → exit 0, **185 tests Surefire**, 0 fallos/errores.
+- `.\apache-maven-3.9.9\bin\mvn.cmd compile -q` → exit 0.
+- `service` sin imports de Swing/AWT; `pom.xml` sin dependencias nuevas.
+- Cobertura nueva destacada: `UrlReferenciaTest` (15), ampliaciones en `CientificoTest` (33),
+  `JsonCientificoRepositoryTest` (12), `AutenticadorAdminTest` (7), `PanelFichaTest` (3),
+  `CatalogoViewModelTest` (20), `PerfilVisualHelperTest` (15).
+- `@judgment-day`: pendiente de ejecución al congelar este commit.
