@@ -62,10 +62,11 @@ public class VentanaPrincipal extends JFrame {
     private final CatalogoService service;
     private final ExportadorFicha exportador;
     private final CatalogoViewModel modelo;
+    private final AutenticadorAdmin autenticador = new AutenticadorAdmin();
 
-    private final JComboBox<RolUsuario> comboRol = new JComboBox<>(RolUsuario.values());
     private final JTextField campoBusqueda = new JTextField();
     private final JComboBox<Object> comboArea = new JComboBox<>();
+    private final JButton botonAccesoAdmin = new JButton("Acceso Admin");
 
     private final DefaultListModel<Cientifico> modeloTarjetas = new DefaultListModel<>();
     private final JList<Cientifico> listaTarjetas = new JList<>(modeloTarjetas);
@@ -84,6 +85,7 @@ public class VentanaPrincipal extends JFrame {
     private final JButton botonAgregarAporte = new JButton("+ Agregar Aporte");
     private final JButton botonRemoverAporte = new JButton("Eliminar Aporte");
     private final JButton botonExportar = new JButton("Exportar Ficha");
+    private JPanel panelAccionesAdmin;
 
     private final PanelFicha panelFicha = new PanelFicha(this::estado);
 
@@ -95,6 +97,7 @@ public class VentanaPrincipal extends JFrame {
         this.service = service;
         this.exportador = exportador;
         this.modelo = new CatalogoViewModel(service);
+        this.modelo.setRol(RolUsuario.INVESTIGADOR);
 
         setTitle("Catálogo Biográfico Científico");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -102,6 +105,7 @@ public class VentanaPrincipal extends JFrame {
         setMinimumSize(new Dimension(960, 600));
         construirUi();
         sincronizarListaTarjetas();
+        aplicarEstadoSesion();
         actualizarDetalle();
         actualizarBotones();
         setLocationRelativeTo(null);
@@ -173,13 +177,15 @@ public class VentanaPrincipal extends JFrame {
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
         gbc.gridx = 2;
-        fila.add(etiqueta("Rol:"), gbc);
-        gbc.gridx = 3;
-        fila.add(comboRol, gbc);
-        gbc.gridx = 4;
         fila.add(etiqueta("Área:"), gbc);
-        gbc.gridx = 5;
+        gbc.gridx = 3;
         fila.add(comboArea, gbc);
+        TemaEditorial.aplicarEstilo(botonAccesoAdmin, TemaEditorial.estiloBotonSecundario());
+        botonAccesoAdmin.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        botonAccesoAdmin.setFocusPainted(false);
+        gbc.gridx = 4;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        fila.add(botonAccesoAdmin, gbc);
         return fila;
     }
 
@@ -194,18 +200,22 @@ public class VentanaPrincipal extends JFrame {
         configurarBoton(botonRemoverAporte, TemaEditorial.estiloBotonSecundario());
         configurarBoton(botonExportar, TemaEditorial.estiloBotonSecundario());
 
-        fila.add(botonCrear);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonActualizar);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonEliminar);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonAgregarAporte);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonRemoverAporte);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonExportar);
+        panelAccionesAdmin = new JPanel();
+        panelAccionesAdmin.setLayout(new BoxLayout(panelAccionesAdmin, BoxLayout.X_AXIS));
+        panelAccionesAdmin.setOpaque(false);
+        panelAccionesAdmin.add(botonCrear);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonActualizar);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonEliminar);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonAgregarAporte);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonRemoverAporte);
+
+        fila.add(panelAccionesAdmin);
         fila.add(Box.createHorizontalGlue());
+        fila.add(botonExportar);
         return fila;
     }
 
@@ -345,11 +355,6 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void registrarListeners() {
-        comboRol.addActionListener(e -> {
-            modelo.setRol((RolUsuario) comboRol.getSelectedItem());
-            estado("[AVISO] Rol activo: " + comboRol.getSelectedItem() + ".");
-            actualizarBotones();
-        });
         comboArea.addActionListener(e -> {
             Object seleccion = comboArea.getSelectedItem();
             modelo.setAreaFiltro(seleccion instanceof AreaConocimiento area ? area : null);
@@ -377,6 +382,39 @@ public class VentanaPrincipal extends JFrame {
         botonAgregarAporte.addActionListener(e -> agregarAporte());
         botonRemoverAporte.addActionListener(e -> removerAporte());
         botonExportar.addActionListener(e -> exportarFicha());
+        botonAccesoAdmin.addActionListener(e -> alternarSesion());
+    }
+
+    private void alternarSesion() {
+        if (modelo.getRol() == RolUsuario.ADMINISTRADOR) {
+            cerrarSesion();
+            return;
+        }
+        if (DialogoLoginAdmin.mostrar(this, autenticador)) {
+            modelo.setRol(RolUsuario.ADMINISTRADOR);
+            aplicarEstadoSesion();
+            actualizarBotones();
+            estado("[OK] Sesión de administrador iniciada.");
+        } else {
+            estado("[AVISO] Acceso de administrador cancelado o denegado.");
+        }
+    }
+
+    private void cerrarSesion() {
+        modelo.setRol(RolUsuario.INVESTIGADOR);
+        aplicarEstadoSesion();
+        actualizarBotones();
+        estado("[OK] Sesión cerrada. Modo consulta.");
+    }
+
+    private void aplicarEstadoSesion() {
+        boolean esAdmin = modelo.getRol() == RolUsuario.ADMINISTRADOR;
+        if (panelAccionesAdmin != null) {
+            panelAccionesAdmin.setVisible(esAdmin);
+        }
+        botonAccesoAdmin.setText(esAdmin ? "Cerrar sesión" : "Acceso Admin");
+        revalidate();
+        repaint();
     }
 
     private void trasCambioDeFiltro() {

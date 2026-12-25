@@ -186,6 +186,34 @@ class CatalogoViewModelTest {
     }
 
     @Test
+    void rolNulo_caeEnInvestigadorYSinEscritura() {
+        modelo.seleccionar(0);
+
+        modelo.setRol(null);
+
+        assertEquals(RolUsuario.INVESTIGADOR, modelo.getRol());
+        assertFalse(modelo.puedeCrear());
+        assertFalse(modelo.puedeActualizar());
+        assertTrue(modelo.puedeExportar());
+    }
+
+    @Test
+    void alternarSesionConsultaYAdministrador_actualizaLaHabilitacion() {
+        modelo.seleccionar(0);
+        modelo.setRol(RolUsuario.INVESTIGADOR);
+        assertFalse(modelo.puedeEliminar());
+
+        modelo.setRol(RolUsuario.ADMINISTRADOR);
+        assertEquals(RolUsuario.ADMINISTRADOR, modelo.getRol());
+        assertTrue(modelo.puedeEliminar());
+        assertTrue(modelo.puedeAgregarAporte());
+
+        modelo.setRol(RolUsuario.INVESTIGADOR);
+        assertEquals(RolUsuario.INVESTIGADOR, modelo.getRol());
+        assertFalse(modelo.puedeEliminar());
+    }
+
+    @Test
     void alLiberarOcupado_seRestauraLaHabilitacionSegunElEstado() {
         modelo.seleccionar(0);
         modelo.setOcupado(true);
