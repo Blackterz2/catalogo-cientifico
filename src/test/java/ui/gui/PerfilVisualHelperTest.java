@@ -111,6 +111,20 @@ class PerfilVisualHelperTest {
     }
 
     @Test
+    void formatearCantidadAportes_singularYPlural() {
+        assertEquals("0 aportes", PerfilVisualHelper.formatearCantidadAportes(0));
+        assertEquals("1 aporte", PerfilVisualHelper.formatearCantidadAportes(1));
+        assertEquals("2 aportes", PerfilVisualHelper.formatearCantidadAportes(2));
+    }
+
+    @Test
+    void formatearCantidadCientificos_singularYPlural() {
+        assertEquals("0 científicos", PerfilVisualHelper.formatearCantidadCientificos(0));
+        assertEquals("1 científico", PerfilVisualHelper.formatearCantidadCientificos(1));
+        assertEquals("3 científicos", PerfilVisualHelper.formatearCantidadCientificos(3));
+    }
+
+    @Test
     void abreviarId_largo_cortaConElipsis() {
         assertEquals("12345678…", PerfilVisualHelper.abreviarId("12345678-90ab-cdef"));
     }

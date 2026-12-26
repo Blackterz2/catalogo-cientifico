@@ -17,10 +17,12 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -43,6 +45,7 @@ public class DialogoCientifico extends JDialog {
     private final JTextField campoNacimiento = new JTextField(10);
     private final JTextField campoDefuncion = new JTextField(10);
     private final JComboBox<AreaConocimiento> campoArea = new JComboBox<>(AreaConocimiento.values());
+    private final JTextField campoUrlReferencia = new JTextField(24);
     private final JTextArea campoSintesis = new JTextArea(4, 24);
     private final JButton botonGuardar = new JButton("Guardar");
     private final JButton botonCancelar = new JButton("Cancelar");
@@ -84,10 +87,10 @@ public class DialogoCientifico extends JDialog {
         agregarCampo(formulario, gbc, fila++, "Nacimiento (yyyy-MM-dd):", campoNacimiento);
         agregarCampo(formulario, gbc, fila++, "Defunción (opcional):", campoDefuncion);
         agregarCampo(formulario, gbc, fila++, "Área principal:", campoArea);
-        campoSintesis.setLineWrap(true);
-        campoSintesis.setWrapStyleWord(true);
-        agregarCampo(formulario, gbc, fila, "Síntesis biográfica:",
-                new JScrollPane(campoSintesis));
+        agregarCampo(formulario, gbc, fila++, "Síntesis biográfica:",
+                crearScrollSintesis(campoSintesis));
+        agregarCampo(formulario, gbc, fila, "Enlace de referencia (Wikipedia / biografía):",
+                campoUrlReferencia);
 
         raiz.add(formulario, BorderLayout.CENTER);
 
@@ -106,13 +109,28 @@ public class DialogoCientifico extends JDialog {
         raiz.setBackground(TemaEditorial.FONDO_VENTANA);
         formulario.setBackground(TemaEditorial.FONDO_VENTANA);
         for (JTextField campo : new JTextField[]{campoNombre, campoNacionalidad,
-                campoNacimiento, campoDefuncion}) {
+                campoNacimiento, campoDefuncion, campoUrlReferencia}) {
             TemaEditorial.aplicarEstilo(campo, TemaEditorial.estiloCampoTexto());
         }
-        TemaEditorial.aplicarEstilo(campoSintesis, TemaEditorial.estiloCampoTexto());
         TemaEditorial.aplicarEstilo(campoArea, TemaEditorial.estiloCampoTexto());
         TemaEditorial.aplicarEstilo(botonGuardar, TemaEditorial.estiloBotonPrimario());
         TemaEditorial.aplicarEstilo(botonCancelar, TemaEditorial.estiloBotonSecundario());
+    }
+
+    static JScrollPane crearScrollSintesis(JTextArea area) {
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        TemaEditorial.aplicarEstilo(scroll, TemaEditorial.estiloCampoTexto());
+
+        int alturaLinea = area.getFontMetrics(area.getFont()).getHeight();
+        int altura = Math.max(96, area.getRows() * alturaLinea + 16);
+        Dimension preferido = scroll.getPreferredSize();
+        scroll.setPreferredSize(new Dimension(preferido.width, altura));
+        scroll.setMinimumSize(new Dimension(preferido.width, altura));
+        return scroll;
     }
 
     private void agregarCampo(JPanel panel, GridBagConstraints gbc, int fila, String etiqueta,
@@ -136,6 +154,8 @@ public class DialogoCientifico extends JDialog {
                 ? "" : existente.getFechaDefuncion().toString());
         campoArea.setSelectedItem(existente.getAreaPrincipal());
         campoSintesis.setText(existente.getSintesisBiografica());
+        campoUrlReferencia.setText(existente.getUrlReferencia() == null
+                ? "" : existente.getUrlReferencia());
     }
 
     private void guardar() {
@@ -148,11 +168,13 @@ public class DialogoCientifico extends JDialog {
             LocalDate defuncion = textoDefuncion.isEmpty() ? null : LocalDate.parse(textoDefuncion);
             AreaConocimiento area = (AreaConocimiento) campoArea.getSelectedItem();
             String sintesis = campoSintesis.getText().trim();
+            String urlReferencia = campoUrlReferencia.getText().trim();
 
             cientifico = existente == null
-                    ? new Cientifico(nombre, nacionalidad, nacimiento, defuncion, area, sintesis)
+                    ? new Cientifico(nombre, nacionalidad, nacimiento, defuncion, area, sintesis,
+                            urlReferencia)
                     : new Cientifico(existente.getId(), nombre, nacionalidad, nacimiento, defuncion,
-                            area, sintesis, existente.getAportes());
+                            area, sintesis, existente.getAportes(), urlReferencia);
         } catch (DateTimeParseException e) {
             mostrarError("Fecha inválida. Use el formato yyyy-MM-dd.");
             return;

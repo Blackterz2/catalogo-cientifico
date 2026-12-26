@@ -114,4 +114,9 @@ public final class TemaEditorial {
         return "arc: 10; selectedBackground: #C25934; selectedForeground: #FFFFFF;"
                 + " background: #FFFFFF; foreground: #5C615E; borderColor: #E5E0D5;";
     }
+
+    public static String estiloEnlace() {
+        return "background: #FFFFFF; foreground: #C25934;"
+                + " hoverBackground: #FDF6F2; hoverForeground: #A84927;";
+    }
 }

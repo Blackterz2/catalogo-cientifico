@@ -24,17 +24,34 @@ public class Cientifico {
     private final AreaConocimiento areaPrincipal;
     private final String sintesisBiografica;
     private final List<AporteCientifico> aportes;
+    private final String urlReferencia;
 
     public Cientifico(String nombreCompleto, String nacionalidad, LocalDate fechaNacimiento,
                       LocalDate fechaDefuncion, AreaConocimiento areaPrincipal,
                       String sintesisBiografica) {
+        this(nombreCompleto, nacionalidad, fechaNacimiento, fechaDefuncion, areaPrincipal,
+                sintesisBiografica, null);
+    }
+
+    public Cientifico(String nombreCompleto, String nacionalidad, LocalDate fechaNacimiento,
+                      LocalDate fechaDefuncion, AreaConocimiento areaPrincipal,
+                      String sintesisBiografica, String urlReferencia) {
         this(UUID.randomUUID().toString(), nombreCompleto, nacionalidad, fechaNacimiento,
-                fechaDefuncion, areaPrincipal, sintesisBiografica, new ArrayList<>());
+                fechaDefuncion, areaPrincipal, sintesisBiografica, new ArrayList<>(),
+                urlReferencia);
     }
 
     public Cientifico(String id, String nombreCompleto, String nacionalidad, LocalDate fechaNacimiento,
                       LocalDate fechaDefuncion, AreaConocimiento areaPrincipal,
                       String sintesisBiografica, List<AporteCientifico> aportes) {
+        this(id, nombreCompleto, nacionalidad, fechaNacimiento, fechaDefuncion, areaPrincipal,
+                sintesisBiografica, aportes, null);
+    }
+
+    public Cientifico(String id, String nombreCompleto, String nacionalidad, LocalDate fechaNacimiento,
+                      LocalDate fechaDefuncion, AreaConocimiento areaPrincipal,
+                      String sintesisBiografica, List<AporteCientifico> aportes,
+                      String urlReferencia) {
         validarCampos(id, nombreCompleto, nacionalidad, fechaNacimiento, fechaDefuncion,
                 areaPrincipal, sintesisBiografica, aportes);
         this.id = id;
@@ -44,6 +61,7 @@ public class Cientifico {
         this.fechaDefuncion = fechaDefuncion;
         this.areaPrincipal = areaPrincipal;
         this.sintesisBiografica = sintesisBiografica.trim();
+        this.urlReferencia = UrlReferencia.normalizarYValidar(urlReferencia);
         this.aportes = new ArrayList<>();
         for (AporteCientifico aporte : aportes) {
             agregarAporte(aporte);
@@ -109,6 +127,10 @@ public class Cientifico {
 
     public String getSintesisBiografica() {
         return sintesisBiografica;
+    }
+
+    public String getUrlReferencia() {
+        return urlReferencia;
     }
 
     public List<AporteCientifico> getAportes() {

@@ -24,6 +24,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -62,10 +63,11 @@ public class VentanaPrincipal extends JFrame {
     private final CatalogoService service;
     private final ExportadorFicha exportador;
     private final CatalogoViewModel modelo;
+    private final AutenticadorAdmin autenticador = new AutenticadorAdmin();
 
-    private final JComboBox<RolUsuario> comboRol = new JComboBox<>(RolUsuario.values());
     private final JTextField campoBusqueda = new JTextField();
     private final JComboBox<Object> comboArea = new JComboBox<>();
+    private final JButton botonAccesoAdmin = new JButton("Acceso Admin");
 
     private final DefaultListModel<Cientifico> modeloTarjetas = new DefaultListModel<>();
     private final JList<Cientifico> listaTarjetas = new JList<>(modeloTarjetas);
@@ -84,6 +86,7 @@ public class VentanaPrincipal extends JFrame {
     private final JButton botonAgregarAporte = new JButton("+ Agregar Aporte");
     private final JButton botonRemoverAporte = new JButton("Eliminar Aporte");
     private final JButton botonExportar = new JButton("Exportar Ficha");
+    private JPanel panelAccionesAdmin;
 
     private final PanelFicha panelFicha = new PanelFicha(this::estado);
 
@@ -95,6 +98,7 @@ public class VentanaPrincipal extends JFrame {
         this.service = service;
         this.exportador = exportador;
         this.modelo = new CatalogoViewModel(service);
+        this.modelo.setRol(RolUsuario.INVESTIGADOR);
 
         setTitle("Catálogo Biográfico Científico");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -102,6 +106,10 @@ public class VentanaPrincipal extends JFrame {
         setMinimumSize(new Dimension(960, 600));
         construirUi();
         sincronizarListaTarjetas();
+        modelo.seleccionarPrimero();
+        sincronizarTarjetasDesdeModelo();
+        sincronizarTablaDesdeModelo();
+        aplicarEstadoSesion();
         actualizarDetalle();
         actualizarBotones();
         setLocationRelativeTo(null);
@@ -128,8 +136,10 @@ public class VentanaPrincipal extends JFrame {
         JPanel cabecera = new JPanel();
         cabecera.setLayout(new BoxLayout(cabecera, BoxLayout.Y_AXIS));
         cabecera.setBackground(TemaEditorial.FONDO_VENTANA);
-        cabecera.setBorder(new EmptyBorder(TemaEditorial.ESPACIO_M, TemaEditorial.ESPACIO_M,
-                TemaEditorial.ESPACIO_S, TemaEditorial.ESPACIO_M));
+        cabecera.setBorder(BorderFactory.createCompoundBorder(
+                new MatteBorder(0, 0, 1, 0, TemaEditorial.BORDE_SUBTIL),
+                new EmptyBorder(TemaEditorial.ESPACIO_M, TemaEditorial.ESPACIO_M,
+                        TemaEditorial.ESPACIO_S, TemaEditorial.ESPACIO_M)));
         cabecera.add(crearFilaMarcaYFiltros());
         cabecera.add(Box.createVerticalStrut(TemaEditorial.ESPACIO_XS));
         cabecera.add(crearFilaAcciones());
@@ -140,7 +150,6 @@ public class VentanaPrincipal extends JFrame {
         JPanel fila = new JPanel(new GridBagLayout());
         fila.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_XS);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.gridy = 0;
 
@@ -159,6 +168,7 @@ public class VentanaPrincipal extends JFrame {
         gbc.gridx = 0;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_L + TemaEditorial.ESPACIO_S);
         fila.add(marca, gbc);
 
         campoBusqueda.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT,
@@ -168,18 +178,22 @@ public class VentanaPrincipal extends JFrame {
         gbc.gridx = 1;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_S);
         fila.add(campoBusqueda, gbc);
 
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_XS);
         gbc.gridx = 2;
-        fila.add(etiqueta("Rol:"), gbc);
-        gbc.gridx = 3;
-        fila.add(comboRol, gbc);
-        gbc.gridx = 4;
         fila.add(etiqueta("Área:"), gbc);
-        gbc.gridx = 5;
+        gbc.gridx = 3;
         fila.add(comboArea, gbc);
+        TemaEditorial.aplicarEstilo(botonAccesoAdmin, TemaEditorial.estiloBotonSecundario());
+        botonAccesoAdmin.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        botonAccesoAdmin.setFocusPainted(false);
+        gbc.gridx = 4;
+        gbc.insets = new Insets(0, TemaEditorial.ESPACIO_XS, 0, 0);
+        fila.add(botonAccesoAdmin, gbc);
         return fila;
     }
 
@@ -194,18 +208,22 @@ public class VentanaPrincipal extends JFrame {
         configurarBoton(botonRemoverAporte, TemaEditorial.estiloBotonSecundario());
         configurarBoton(botonExportar, TemaEditorial.estiloBotonSecundario());
 
-        fila.add(botonCrear);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonActualizar);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonEliminar);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonAgregarAporte);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonRemoverAporte);
-        fila.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
-        fila.add(botonExportar);
+        panelAccionesAdmin = new JPanel();
+        panelAccionesAdmin.setLayout(new BoxLayout(panelAccionesAdmin, BoxLayout.X_AXIS));
+        panelAccionesAdmin.setOpaque(false);
+        panelAccionesAdmin.add(botonCrear);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonActualizar);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonEliminar);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonAgregarAporte);
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(botonRemoverAporte);
+
+        fila.add(panelAccionesAdmin);
         fila.add(Box.createHorizontalGlue());
+        fila.add(botonExportar);
         return fila;
     }
 
@@ -317,6 +335,7 @@ public class VentanaPrincipal extends JFrame {
         JScrollPane scroll = new JScrollPane(panelFicha);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.getViewport().setBackground(TemaEditorial.FONDO_VENTANA);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         return scroll;
     }
@@ -345,11 +364,6 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void registrarListeners() {
-        comboRol.addActionListener(e -> {
-            modelo.setRol((RolUsuario) comboRol.getSelectedItem());
-            estado("[AVISO] Rol activo: " + comboRol.getSelectedItem() + ".");
-            actualizarBotones();
-        });
         comboArea.addActionListener(e -> {
             Object seleccion = comboArea.getSelectedItem();
             modelo.setAreaFiltro(seleccion instanceof AreaConocimiento area ? area : null);
@@ -377,6 +391,39 @@ public class VentanaPrincipal extends JFrame {
         botonAgregarAporte.addActionListener(e -> agregarAporte());
         botonRemoverAporte.addActionListener(e -> removerAporte());
         botonExportar.addActionListener(e -> exportarFicha());
+        botonAccesoAdmin.addActionListener(e -> alternarSesion());
+    }
+
+    private void alternarSesion() {
+        if (modelo.getRol() == RolUsuario.ADMINISTRADOR) {
+            cerrarSesion();
+            return;
+        }
+        if (DialogoLoginAdmin.mostrar(this, autenticador)) {
+            modelo.setRol(RolUsuario.ADMINISTRADOR);
+            aplicarEstadoSesion();
+            actualizarBotones();
+            estado("[OK] Sesión de administrador iniciada.");
+        } else {
+            estado("[AVISO] Acceso de administrador cancelado o denegado.");
+        }
+    }
+
+    private void cerrarSesion() {
+        modelo.setRol(RolUsuario.INVESTIGADOR);
+        aplicarEstadoSesion();
+        actualizarBotones();
+        estado("[OK] Sesión cerrada. Modo consulta.");
+    }
+
+    private void aplicarEstadoSesion() {
+        boolean esAdmin = modelo.getRol() == RolUsuario.ADMINISTRADOR;
+        if (panelAccionesAdmin != null) {
+            panelAccionesAdmin.setVisible(esAdmin);
+        }
+        botonAccesoAdmin.setText(esAdmin ? "Cerrar sesión" : "Acceso Admin");
+        revalidate();
+        repaint();
     }
 
     private void trasCambioDeFiltro() {
@@ -494,7 +541,7 @@ public class VentanaPrincipal extends JFrame {
         botonRemoverAporte.setEnabled(modelo.puedeRemoverAporte());
         botonExportar.setEnabled(modelo.puedeExportar());
         progreso.setVisible(modelo.estaOcupado());
-        contador.setText(modelo.visibles() + " científicos encontrados");
+        contador.setText(PerfilVisualHelper.formatearCantidadCientificos(modelo.visibles()));
         estadoConteo.setText("Mostrando " + modelo.visibles() + " de " + modelo.total());
     }
 

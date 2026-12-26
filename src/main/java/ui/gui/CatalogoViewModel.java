@@ -21,7 +21,7 @@ public class CatalogoViewModel {
 
     private String textoFiltro = "";
     private AreaConocimiento areaFiltro;
-    private RolUsuario rol = RolUsuario.ADMINISTRADOR;
+    private RolUsuario rol = RolUsuario.INVESTIGADOR;
     private Cientifico seleccionado;
     private boolean ocupado;
 
@@ -67,6 +67,14 @@ public class CatalogoViewModel {
         this.seleccionado = (fila >= 0 && fila < tableModel.getRowCount())
                 ? tableModel.getCientificoAt(fila)
                 : null;
+    }
+
+    /**
+     * Selecciona el primer científico visible según los filtros activos, o
+     * limpia la selección si no hay visibles.
+     */
+    public void seleccionarPrimero() {
+        seleccionar(tableModel.getRowCount() > 0 ? 0 : -1);
     }
 
     private void aplicarFiltros() {

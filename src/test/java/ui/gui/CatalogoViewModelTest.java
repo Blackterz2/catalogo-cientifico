@@ -102,7 +102,21 @@ class CatalogoViewModelTest {
     }
 
     @Test
+    void rolInicial_esInvestigadorYFallaCerrado() {
+        modelo.seleccionar(0);
+
+        assertEquals(RolUsuario.INVESTIGADOR, modelo.getRol());
+        assertFalse(modelo.puedeCrear());
+        assertFalse(modelo.puedeActualizar());
+        assertFalse(modelo.puedeEliminar());
+        assertFalse(modelo.puedeAgregarAporte());
+        assertFalse(modelo.puedeRemoverAporte());
+        assertTrue(modelo.puedeExportar());
+    }
+
+    @Test
     void rolAdministrador_conSeleccion_habilitaEscritura() {
+        modelo.setRol(RolUsuario.ADMINISTRADOR);
         modelo.seleccionar(0);
 
         assertEquals(RolUsuario.ADMINISTRADOR, modelo.getRol());
@@ -129,6 +143,7 @@ class CatalogoViewModelTest {
 
     @Test
     void sinSeleccion_noHayAccionesSobreRegistro() {
+        modelo.setRol(RolUsuario.ADMINISTRADOR);
         assertTrue(modelo.puedeCrear());
         assertFalse(modelo.puedeActualizar());
         assertFalse(modelo.puedeEliminar());
@@ -139,6 +154,7 @@ class CatalogoViewModelTest {
 
     @Test
     void puedeRemoverAporte_soloSiElSeleccionadoTieneAportes() {
+        modelo.setRol(RolUsuario.ADMINISTRADOR);
         modelo.setTextoFiltro("newton");
         modelo.seleccionar(0);
         assertFalse(modelo.puedeRemoverAporte());
@@ -186,7 +202,64 @@ class CatalogoViewModelTest {
     }
 
     @Test
+    void seleccionarPrimero_conCatalogoNoVacio_seleccionaElPrimerVisible() {
+        modelo.seleccionarPrimero();
+
+        assertNotNull(modelo.getSeleccionado());
+        assertEquals("id-1", modelo.getSeleccionado().getId());
+    }
+
+    @Test
+    void seleccionarPrimero_respetaElFiltroActivo() {
+        modelo.setTextoFiltro("einstein");
+
+        modelo.seleccionarPrimero();
+
+        assertNotNull(modelo.getSeleccionado());
+        assertEquals("id-2", modelo.getSeleccionado().getId());
+    }
+
+    @Test
+    void seleccionarPrimero_conCatalogoVacio_quedaSinSeleccion() {
+        CatalogoService vacio = new CatalogoService(new InMemoryCientificoRepository());
+        CatalogoViewModel modeloVacio = new CatalogoViewModel(vacio);
+
+        modeloVacio.seleccionarPrimero();
+
+        assertNull(modeloVacio.getSeleccionado());
+    }
+
+    @Test
+    void rolNulo_caeEnInvestigadorYSinEscritura() {
+        modelo.seleccionar(0);
+
+        modelo.setRol(null);
+
+        assertEquals(RolUsuario.INVESTIGADOR, modelo.getRol());
+        assertFalse(modelo.puedeCrear());
+        assertFalse(modelo.puedeActualizar());
+        assertTrue(modelo.puedeExportar());
+    }
+
+    @Test
+    void alternarSesionConsultaYAdministrador_actualizaLaHabilitacion() {
+        modelo.seleccionar(0);
+        modelo.setRol(RolUsuario.INVESTIGADOR);
+        assertFalse(modelo.puedeEliminar());
+
+        modelo.setRol(RolUsuario.ADMINISTRADOR);
+        assertEquals(RolUsuario.ADMINISTRADOR, modelo.getRol());
+        assertTrue(modelo.puedeEliminar());
+        assertTrue(modelo.puedeAgregarAporte());
+
+        modelo.setRol(RolUsuario.INVESTIGADOR);
+        assertEquals(RolUsuario.INVESTIGADOR, modelo.getRol());
+        assertFalse(modelo.puedeEliminar());
+    }
+
+    @Test
     void alLiberarOcupado_seRestauraLaHabilitacionSegunElEstado() {
+        modelo.setRol(RolUsuario.ADMINISTRADOR);
         modelo.seleccionar(0);
         modelo.setOcupado(true);
 

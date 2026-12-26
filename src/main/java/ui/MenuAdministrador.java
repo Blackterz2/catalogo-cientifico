@@ -137,7 +137,7 @@ public class MenuAdministrador {
                 return;
             }
             service.actualizar(new Cientifico(id, nombre, nacionalidad, nacimiento, defuncion,
-                    area, sintesis, actual.getAportes()));
+                    area, sintesis, actual.getAportes(), actual.getUrlReferencia()));
             consola.ok("Científico actualizado.");
         } catch (CatalogoException e) {
             consola.error(e.getMessage());

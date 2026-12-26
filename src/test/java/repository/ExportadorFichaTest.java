@@ -34,6 +34,7 @@ class ExportadorFichaTest {
         assertTrue(contenido.contains("[ DATOS BIOGRÁFICOS ]"));
         assertTrue(contenido.contains("[ APORTES CIENTÍFICOS ]"));
         assertTrue(contenido.contains("Albert Einstein"));
+        assertTrue(contenido.contains("Referencia: https://es.wikipedia.org/wiki/Albert_Einstein"));
         assertTrue(contenido.contains("Física"));
         assertTrue(contenido.contains("Teoría de la Relatividad"));
         assertTrue(contenido.contains("1905"));
@@ -55,6 +56,7 @@ class ExportadorFichaTest {
         assertTrue(contenido.contains("José Muñoz"));
         assertTrue(contenido.contains("Española"));
         assertTrue(contenido.contains("cuántica"));
+        assertFalse(contenido.contains("Referencia:"));
     }
 
     @Test

@@ -122,6 +122,35 @@ class MenuPrincipalE2ETest {
     }
 
     @Test
+    void flujoAdministrador_actualizarConservaUrlReferencia() {
+        CatalogoService service = nuevoServicio();
+        service.registrar(new Cientifico("cientifico-1", "Albert Einstein", "Alemana",
+                LocalDate.of(1879, 3, 14), null, AreaConocimiento.FISICA, "Físico teórico.",
+                List.of(), "https://es.wikipedia.org/wiki/Albert_Einstein"));
+
+        String salida = ejecutar("""
+                1
+                3
+                cientifico-1
+                Albert Einstein II
+                Alemana
+                1879-03-14
+
+                1
+                Síntesis actualizada.
+                S
+                0
+                0
+                """, service, new ExportadorFicha(), () -> "respaldo");
+
+        Cientifico actualizado = service.obtenerPorId("cientifico-1");
+        assertEquals("Albert Einstein II", actualizado.getNombreCompleto());
+        assertEquals("https://es.wikipedia.org/wiki/Albert_Einstein",
+                actualizado.getUrlReferencia());
+        assertTrue(salida.contains("actualizado"));
+    }
+
+    @Test
     void flujoAdministrador_actualizarConCancelacionN_noGuardaCambios() {
         CatalogoService service = nuevoServicio();
         service.registrar(cientificoBase());

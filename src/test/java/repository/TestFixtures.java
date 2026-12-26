@@ -30,7 +30,8 @@ final class TestFixtures {
                         aporte("aporte-1", "Teoría de la Relatividad", "Relatividad especial y general", 1905,
                                 TipoAporte.TEORIA),
                         aporte("aporte-2", "Efecto fotoeléctrico", "Cuantización de la luz", 1905,
-                                TipoAporte.POSTULADO)));
+                                TipoAporte.POSTULADO)),
+                "https://es.wikipedia.org/wiki/Albert_Einstein");
     }
 
     static Cientifico curie() {
@@ -47,6 +48,7 @@ final class TestFixtures {
         assertEquals(esperado.getFechaDefuncion(), real.getFechaDefuncion());
         assertEquals(esperado.getAreaPrincipal(), real.getAreaPrincipal());
         assertEquals(esperado.getSintesisBiografica(), real.getSintesisBiografica());
+        assertEquals(esperado.getUrlReferencia(), real.getUrlReferencia());
         assertEquals(esperado.getAportes().size(), real.getAportes().size());
         for (int i = 0; i < esperado.getAportes().size(); i++) {
             AporteCientifico e = esperado.getAportes().get(i);

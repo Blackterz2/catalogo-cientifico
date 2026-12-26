@@ -98,4 +98,18 @@ public final class PerfilVisualHelper {
         }
         return id.substring(0, LARGO_ID_ABREVIADO) + "…";
     }
+
+    /**
+     * Formatea la cantidad de aportes con pluralización correcta.
+     */
+    public static String formatearCantidadAportes(int cantidad) {
+        return cantidad + (cantidad == 1 ? " aporte" : " aportes");
+    }
+
+    /**
+     * Formatea la cantidad de científicos con pluralización correcta.
+     */
+    public static String formatearCantidadCientificos(int cantidad) {
+        return cantidad + (cantidad == 1 ? " científico" : " científicos");
+    }
 }
