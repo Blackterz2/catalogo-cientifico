@@ -116,7 +116,7 @@ public final class TemaEditorial {
     }
 
     public static String estiloEnlace() {
-        return "background: #FFFFFF; foreground: #C25934; borderWidth: 0; focusWidth: 0;"
+        return "background: #FFFFFF; foreground: #C25934;"
                 + " hoverBackground: #FDF6F2; hoverForeground: #A84927;";
     }
 }

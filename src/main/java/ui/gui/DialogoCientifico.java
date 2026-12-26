@@ -17,10 +17,12 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -85,10 +87,8 @@ public class DialogoCientifico extends JDialog {
         agregarCampo(formulario, gbc, fila++, "Nacimiento (yyyy-MM-dd):", campoNacimiento);
         agregarCampo(formulario, gbc, fila++, "Defunción (opcional):", campoDefuncion);
         agregarCampo(formulario, gbc, fila++, "Área principal:", campoArea);
-        campoSintesis.setLineWrap(true);
-        campoSintesis.setWrapStyleWord(true);
         agregarCampo(formulario, gbc, fila++, "Síntesis biográfica:",
-                new JScrollPane(campoSintesis));
+                crearScrollSintesis(campoSintesis));
         agregarCampo(formulario, gbc, fila, "Enlace de referencia (Wikipedia / biografía):",
                 campoUrlReferencia);
 
@@ -112,10 +112,25 @@ public class DialogoCientifico extends JDialog {
                 campoNacimiento, campoDefuncion, campoUrlReferencia}) {
             TemaEditorial.aplicarEstilo(campo, TemaEditorial.estiloCampoTexto());
         }
-        TemaEditorial.aplicarEstilo(campoSintesis, TemaEditorial.estiloCampoTexto());
         TemaEditorial.aplicarEstilo(campoArea, TemaEditorial.estiloCampoTexto());
         TemaEditorial.aplicarEstilo(botonGuardar, TemaEditorial.estiloBotonPrimario());
         TemaEditorial.aplicarEstilo(botonCancelar, TemaEditorial.estiloBotonSecundario());
+    }
+
+    static JScrollPane crearScrollSintesis(JTextArea area) {
+        area.setLineWrap(true);
+        area.setWrapStyleWord(true);
+        JScrollPane scroll = new JScrollPane(area);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        TemaEditorial.aplicarEstilo(scroll, TemaEditorial.estiloCampoTexto());
+
+        int alturaLinea = area.getFontMetrics(area.getFont()).getHeight();
+        int altura = Math.max(96, area.getRows() * alturaLinea + 16);
+        Dimension preferido = scroll.getPreferredSize();
+        scroll.setPreferredSize(new Dimension(preferido.width, altura));
+        scroll.setMinimumSize(new Dimension(preferido.width, altura));
+        return scroll;
     }
 
     private void agregarCampo(JPanel panel, GridBagConstraints gbc, int fila, String etiqueta,
