@@ -25,6 +25,7 @@ public class PanelLineaTiempo extends JComponent {
 
     public PanelLineaTiempo() {
         setPreferredSize(new Dimension(320, 96));
+        setOpaque(false);
         ToolTipManager.sharedInstance().registerComponent(this);
     }
 
@@ -69,12 +70,12 @@ public class PanelLineaTiempo extends JComponent {
         int ancho = getWidth();
         int y = getHeight() / 2;
 
-        g2.setColor(TemaEditorial.BORDE_SUBTIL);
+        g2.setColor(TemaFluent.BORDE_SUBTIL);
         g2.drawLine(MARGEN, y, Math.max(MARGEN, ancho - MARGEN), y);
 
         if (hitos.isEmpty()) {
-            g2.setColor(TemaEditorial.TEXTO_ATENUADO);
-            g2.setFont(TemaEditorial.fuenteCuerpo(11));
+            g2.setColor(TemaFluent.TEXTO_SECUNDARIO);
+            g2.setFont(TemaFluent.fuenteCuerpo(11));
             g2.drawString("Sin hitos registrados", MARGEN, y - 10);
             g2.dispose();
             return;
@@ -83,7 +84,7 @@ public class PanelLineaTiempo extends JComponent {
         int anchoUtil = Math.max(1, ancho - 2 * MARGEN);
         int cantidad = hitos.size();
         int separacion = cantidad == 1 ? anchoUtil : anchoUtil / (cantidad - 1);
-        g2.setFont(TemaEditorial.fuenteCuerpo(10));
+        g2.setFont(TemaFluent.fuenteCuerpo(10));
 
         for (int i = 0; i < cantidad; i++) {
             PerfilVisualHelper.Hito hito = hitos.get(i);
@@ -91,7 +92,7 @@ public class PanelLineaTiempo extends JComponent {
             g2.setColor(colorNodo(hito));
             g2.fillOval(x - RADIO_NODO, y - RADIO_NODO, RADIO_NODO * 2, RADIO_NODO * 2);
             if (separacion >= 32 || cantidad == 1) {
-                g2.setColor(TemaEditorial.TEXTO_ATENUADO);
+                g2.setColor(TemaFluent.TEXTO_SECUNDARIO);
                 String anio = String.valueOf(hito.anio());
                 FontMetrics fm = g2.getFontMetrics();
                 g2.drawString(anio, x - fm.stringWidth(anio) / 2, y + 20);
@@ -102,9 +103,9 @@ public class PanelLineaTiempo extends JComponent {
 
     private static Color colorNodo(PerfilVisualHelper.Hito hito) {
         return switch (hito.tipo()) {
-            case NACIMIENTO -> TemaEditorial.ACENTO;
-            case APORTE -> TemaEditorial.ACENTO_HOVER;
-            case DEFUNCION -> TemaEditorial.FALLECIDO;
+            case NACIMIENTO -> TemaFluent.ACENTO;
+            case APORTE -> TemaFluent.ACENTO_HOVER;
+            case DEFUNCION -> TemaFluent.TEXTO_SECUNDARIO;
         };
     }
 }

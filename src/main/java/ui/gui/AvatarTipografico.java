@@ -9,13 +9,13 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
 /**
- * Avatar tipográfico dibujado con {@link Graphics2D}: circular para tarjetas o
- * cuadrado redondeado para la ficha del perfil.
+ * Avatar tipográfico dibujado con {@link Graphics2D}: circular para tarjetas y
+ * ficha del perfil.
  */
 public class AvatarTipografico extends JComponent {
 
     private String iniciales = "";
-    private Color color = TemaEditorial.ACENTO;
+    private Color color = TemaFluent.AVATAR;
     private final boolean circular;
 
     public AvatarTipografico(int diametro, boolean circular) {
@@ -28,7 +28,7 @@ public class AvatarTipografico extends JComponent {
 
     public void actualizar(String iniciales, Color color) {
         this.iniciales = iniciales == null ? "" : iniciales;
-        this.color = color == null ? TemaEditorial.ACENTO : color;
+        this.color = color == null ? TemaFluent.AVATAR : color;
         repaint();
     }
 
@@ -42,13 +42,13 @@ public class AvatarTipografico extends JComponent {
         if (circular) {
             g2.fillOval(0, 0, ancho - 1, alto - 1);
         } else {
-            g2.fillRoundRect(0, 0, ancho - 1, alto - 1, 20, 20);
+            g2.fillRoundRect(0, 0, ancho - 1, alto - 1, 16, 16);
         }
 
         String texto = iniciales.isEmpty() ? "?" : iniciales;
-        int tamano = Math.max(10, Math.min(ancho, alto) * 2 / 5);
-        g2.setFont(TemaEditorial.fuenteCuerpoNegrita(tamano));
-        g2.setColor(Color.WHITE);
+        int tamano = Math.max(10, Math.round(Math.min(ancho, alto) * 0.34f));
+        g2.setFont(TemaFluent.fuenteSeminegrita(tamano));
+        g2.setColor(TemaFluent.TEXTO_PRIMARIO);
         FontMetrics fm = g2.getFontMetrics();
         int x = (ancho - fm.stringWidth(texto)) / 2;
         int y = (alto - fm.getHeight()) / 2 + fm.getAscent();

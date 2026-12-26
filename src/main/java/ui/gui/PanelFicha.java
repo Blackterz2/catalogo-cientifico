@@ -5,7 +5,6 @@ import model.AporteCientifico;
 import model.Cientifico;
 import model.UrlReferencia;
 
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -14,54 +13,52 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.Scrollable;
+import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.LayoutManager;
 import java.awt.Rectangle;
-import java.awt.Toolkit;
-import java.awt.datatransfer.StringSelection;
+import java.awt.RenderingHints;
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Ficha biográfica editorial del científico seleccionado: encabezado de
- * perfil, metadatos reales, síntesis, aportes y línea de tiempo. Usa un
- * {@link CardLayout} para mostrar una vista vacía limpia cuando no hay
- * selección y una tarjeta blanca con padding uniforme cuando existe perfil.
+ * Ficha biográfica del científico seleccionado con el tema Fluent oscuro:
+ * cabecera con avatar, tres tarjetas de datos, biografía, aportes y línea de
+ * tiempo. La capa translúcida se pinta en {@link #paintComponent} sobre el
+ * degradado de fondo.
  */
 public class PanelFicha extends JPanel implements Scrollable {
 
     private static final String CARD_VACIO = "vacio";
     private static final String CARD_FICHA = "ficha";
-    private static final int TAMANO_AVATAR = 80;
+    private static final int TAMANO_AVATAR = TemaFluent.DIAMETRO_AVATAR_FICHA;
 
     private final Consumer<String> alEstado;
     private final CardLayout tarjetas = new CardLayout();
     private final JPanel vistaVacia;
     private final JPanel tarjetaFicha = new JPanel();
 
-    private final AvatarTipografico avatar = new AvatarTipografico(TAMANO_AVATAR, false);
+    private final AvatarTipografico avatar = new AvatarTipografico(TAMANO_AVATAR, true);
     private final JLabel nombre = new JLabel();
     private final JLabel area = new JLabel();
-    private final JLabel idCompleto = new JLabel(" ");
-    private final JButton copiarId = new JButton("Copiar ID");
-    private final JButton botonBiografia = new JButton("Ver biografía completa ↗");
-    private final TarjetaMeta metaNacionalidad = new TarjetaMeta("Nacionalidad");
+    private final JButton botonBiografia = new JButton("Ver biografía completa");
     private final TarjetaMeta metaNacimiento = new TarjetaMeta("Nacimiento");
+    private final TarjetaMeta metaFallecimiento = new TarjetaMeta("Fallecimiento");
     private final TarjetaMeta metaEstado = new TarjetaMeta("Estado");
-    private final TarjetaMeta metaArea = new TarjetaMeta("Área de Ciencia");
-    private final JTextArea sintesis = new JTextArea(3, 20);
+    private final TextoEnvuelto sintesis = new TextoEnvuelto();
     private final JPanel aportes = new JPanel();
     private final JLabel tituloAportes = new JLabel();
     private final PanelLineaTiempo lineaTiempo = new PanelLineaTiempo();
@@ -72,9 +69,9 @@ public class PanelFicha extends JPanel implements Scrollable {
     public PanelFicha(Consumer<String> alEstado) {
         this.alEstado = alEstado;
         setLayout(tarjetas);
-        setBackground(TemaEditorial.FONDO_VENTANA);
-        setBorder(new EmptyBorder(TemaEditorial.ESPACIO_M, TemaEditorial.ESPACIO_M,
-                TemaEditorial.ESPACIO_M, TemaEditorial.ESPACIO_M));
+        setOpaque(false);
+        setBorder(new EmptyBorder(TemaFluent.ESPACIO_XL, TemaFluent.ESPACIO_XXL,
+                TemaFluent.ESPACIO_XL, TemaFluent.ESPACIO_XXL));
         vistaVacia = crearVistaVacia();
         construirTarjetaFicha();
         add(vistaVacia, CARD_VACIO);
@@ -91,12 +88,12 @@ public class PanelFicha extends JPanel implements Scrollable {
         mensaje.setLayout(new BoxLayout(mensaje, BoxLayout.Y_AXIS));
         mensaje.setOpaque(false);
         JLabel titulo = new JLabel("Sin selección");
-        titulo.setFont(TemaEditorial.fuenteTitulo(20));
-        titulo.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
+        titulo.setFont(TemaFluent.fuenteSeminegrita(20));
+        titulo.setForeground(TemaFluent.TEXTO_SECUNDARIO);
         titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
         JLabel detalle = new JLabel("Seleccione un científico del archivo para ver su ficha biográfica.");
-        detalle.setFont(TemaEditorial.fuenteCuerpo(12));
-        detalle.setForeground(TemaEditorial.TEXTO_ATENUADO);
+        detalle.setFont(TemaFluent.fuenteCuerpo(14));
+        detalle.setForeground(TemaFluent.TEXTO_ATENUADO);
         detalle.setAlignmentX(Component.CENTER_ALIGNMENT);
         mensaje.add(titulo);
         mensaje.add(Box.createVerticalStrut(6));
@@ -111,32 +108,46 @@ public class PanelFicha extends JPanel implements Scrollable {
     }
 
     private void construirTarjetaFicha() {
-        tarjetaFicha.setLayout(new BoxLayout(tarjetaFicha, BoxLayout.Y_AXIS));
-        tarjetaFicha.setBackground(TemaEditorial.SUPERFICIE);
-        tarjetaFicha.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(TemaEditorial.BORDE_SUBTIL),
-                new EmptyBorder(TemaEditorial.ESPACIO_L, TemaEditorial.ESPACIO_L,
-                        TemaEditorial.ESPACIO_L, TemaEditorial.ESPACIO_L)));
+        tarjetaFicha.setLayout(new GridBagLayout());
+        tarjetaFicha.setOpaque(false);
         tarjetaFicha.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        tarjetaFicha.add(crearCabecera());
-        tarjetaFicha.add(Box.createVerticalStrut(TemaEditorial.ESPACIO_M));
-        tarjetaFicha.add(crearCuadriculaMetadatos());
-        tarjetaFicha.add(Box.createVerticalStrut(TemaEditorial.ESPACIO_M));
-        tarjetaFicha.add(crearBloqueSintesis());
-        tarjetaFicha.add(Box.createVerticalStrut(TemaEditorial.ESPACIO_M));
-        tarjetaFicha.add(crearColumnasInferiores());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.NORTHWEST;
+
+        int fila = 0;
+        gbc.gridy = fila++;
+        gbc.insets = new Insets(0, 0, TemaFluent.ESPACIO_L, 0);
+        tarjetaFicha.add(crearCabecera(), gbc);
+
+        gbc.gridy = fila++;
+        tarjetaFicha.add(crearFilaMetadatos(), gbc);
+
+        gbc.gridy = fila++;
+        tarjetaFicha.add(crearBloqueSintesis(), gbc);
+
+        gbc.gridy = fila++;
+        tarjetaFicha.add(crearBloqueAportes(), gbc);
+
+        gbc.gridy = fila;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        tarjetaFicha.add(crearBloqueLineaTiempo(), gbc);
     }
 
     private JComponent crearCabecera() {
         JPanel cabecera = new JPanel(new BorderLayout(16, 0));
         cabecera.setOpaque(false);
         cabecera.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         JPanel contenedorAvatar = new JPanel(new GridBagLayout());
         contenedorAvatar.setOpaque(false);
-        contenedorAvatar.setPreferredSize(new Dimension(TAMANO_AVATAR, TAMANO_AVATAR));
-        contenedorAvatar.setMinimumSize(new Dimension(TAMANO_AVATAR, TAMANO_AVATAR));
-        contenedorAvatar.setMaximumSize(new Dimension(TAMANO_AVATAR, TAMANO_AVATAR));
+        Dimension dimAvatar = new Dimension(TAMANO_AVATAR, TAMANO_AVATAR);
+        contenedorAvatar.setPreferredSize(dimAvatar);
+        contenedorAvatar.setMinimumSize(dimAvatar);
+        contenedorAvatar.setMaximumSize(dimAvatar);
         contenedorAvatar.setAlignmentX(Component.LEFT_ALIGNMENT);
         GridBagConstraints gbcAvatar = new GridBagConstraints();
         gbcAvatar.anchor = GridBagConstraints.NORTHWEST;
@@ -149,145 +160,94 @@ public class PanelFicha extends JPanel implements Scrollable {
         datos.setLayout(new BoxLayout(datos, BoxLayout.Y_AXIS));
         datos.setOpaque(false);
         datos.setAlignmentX(Component.LEFT_ALIGNMENT);
-        nombre.setFont(TemaEditorial.fuenteTitulo(22));
-        nombre.setForeground(TemaEditorial.TEXTO_PRIMARIO);
+
+        nombre.setFont(TemaFluent.fuenteSeminegrita(28));
+        nombre.setForeground(TemaFluent.TEXTO_PRIMARIO);
         nombre.setAlignmentX(Component.LEFT_ALIGNMENT);
-        area.setFont(TemaEditorial.fuenteCuerpo(13));
-        area.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
+        area.setFont(TemaFluent.fuenteCuerpo(14));
+        area.setForeground(TemaFluent.TEXTO_SECUNDARIO);
         area.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel filaId = new JPanel();
-        filaId.setLayout(new BoxLayout(filaId, BoxLayout.X_AXIS));
-        filaId.setOpaque(false);
-        filaId.setAlignmentX(Component.LEFT_ALIGNMENT);
-        idCompleto.setFont(TemaEditorial.fuenteCuerpo(10));
-        idCompleto.setForeground(TemaEditorial.TEXTO_ATENUADO);
-        copiarId.setFont(TemaEditorial.fuenteCuerpo(10));
-        copiarId.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        TemaEditorial.aplicarEstilo(copiarId, TemaEditorial.estiloBotonSecundario());
-        copiarId.addActionListener(e -> copiarId());
-        filaId.add(idCompleto);
-        filaId.add(Box.createHorizontalStrut(8));
-        filaId.add(copiarId);
-        filaId.add(Box.createHorizontalGlue());
-
-        botonBiografia.setFont(TemaEditorial.fuenteCuerpoNegrita(12));
+        botonBiografia.setFont(TemaFluent.fuenteCuerpo(14));
         botonBiografia.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        botonBiografia.setFocusPainted(false);
-        botonBiografia.setBorderPainted(false);
-        botonBiografia.setContentAreaFilled(false);
-        botonBiografia.setBorder(new EmptyBorder(2, 0, 2, 0));
+        TemaFluent.aplicarEstilo(botonBiografia, TemaFluent.estiloBotonSecundario());
         botonBiografia.setAlignmentX(Component.LEFT_ALIGNMENT);
-        TemaEditorial.aplicarEstilo(botonBiografia, TemaEditorial.estiloEnlace());
+        Dimension tamBoton = botonBiografia.getPreferredSize();
+        botonBiografia.setPreferredSize(new Dimension(tamBoton.width, 32));
+        botonBiografia.setMaximumSize(new Dimension(tamBoton.width, 32));
         botonBiografia.setVisible(false);
         botonBiografia.addActionListener(e -> abrirBiografia());
 
         datos.add(nombre);
-        datos.add(Box.createVerticalStrut(2));
-        datos.add(area);
-        datos.add(Box.createVerticalStrut(6));
-        datos.add(filaId);
         datos.add(Box.createVerticalStrut(4));
+        datos.add(area);
+        datos.add(Box.createVerticalStrut(8));
         datos.add(botonBiografia);
         cabecera.add(datos, BorderLayout.CENTER);
         return cabecera;
     }
 
-    private JComponent crearCuadriculaMetadatos() {
+    private JComponent crearFilaMetadatos() {
         JPanel grilla = new JPanel(new GridBagLayout());
         grilla.setOpaque(false);
         grilla.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(4, 4, 4, 4);
+        gbc.gridy = 0;
         gbc.fill = GridBagConstraints.BOTH;
         gbc.weightx = 1;
-        gbc.weighty = 1;
+        gbc.weighty = 0;
+
         gbc.gridx = 0;
-        gbc.gridy = 0;
-        grilla.add(metaNacionalidad, gbc);
-        gbc.gridx = 1;
+        gbc.insets = new Insets(0, 0, 0, TemaFluent.ESPACIO_S);
         grilla.add(metaNacimiento, gbc);
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        grilla.add(metaEstado, gbc);
         gbc.gridx = 1;
-        grilla.add(metaArea, gbc);
+        grilla.add(metaFallecimiento, gbc);
+        gbc.gridx = 2;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        grilla.add(metaEstado, gbc);
         return grilla;
     }
 
     private JComponent crearBloqueSintesis() {
-        JPanel bloque = new JPanel();
-        bloque.setLayout(new BoxLayout(bloque, BoxLayout.Y_AXIS));
+        JPanel bloque = new JPanel(new BorderLayout(0, TemaFluent.ESPACIO_S));
         bloque.setOpaque(false);
         bloque.setAlignmentX(Component.LEFT_ALIGNMENT);
-        bloque.add(tituloSeccion("SÍNTESIS BIOGRÁFICA"));
-        bloque.add(Box.createVerticalStrut(6));
+        bloque.add(tituloSeccion("Biografía"), BorderLayout.NORTH);
 
-        sintesis.setEditable(false);
-        sintesis.setFocusable(false);
-        sintesis.setLineWrap(true);
-        sintesis.setWrapStyleWord(true);
-        sintesis.setOpaque(false);
-        sintesis.setFont(TemaEditorial.fuenteCuerpo(13));
-        sintesis.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
-        sintesis.setBorder(new EmptyBorder(10, 14, 10, 14));
-
-        JPanel caja = new JPanel(new BorderLayout());
-        caja.setBackground(TemaEditorial.SUPERFICIE_SECUNDARIA);
-        caja.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(TemaEditorial.BORDE_SUBTIL),
-                new EmptyBorder(0, 0, 0, 0)));
-        caja.setAlignmentX(Component.LEFT_ALIGNMENT);
-        caja.add(sintesis);
-        bloque.add(caja);
+        sintesis.setFont(TemaFluent.fuenteCuerpo(14));
+        sintesis.setForeground(TemaFluent.TEXTO_BIOGRAFIA);
+        sintesis.setAlignmentX(Component.LEFT_ALIGNMENT);
+        bloque.add(sintesis, BorderLayout.CENTER);
         return bloque;
     }
 
-    private JComponent crearColumnasInferiores() {
-        JPanel inferior = new JPanel(new GridBagLayout());
-        inferior.setOpaque(false);
-        inferior.setAlignmentX(Component.LEFT_ALIGNMENT);
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.fill = GridBagConstraints.BOTH;
-        gbc.weighty = 1;
-        gbc.gridy = 0;
-
-        JPanel bloqueAportes = new JPanel();
-        bloqueAportes.setLayout(new BoxLayout(bloqueAportes, BoxLayout.Y_AXIS));
-        bloqueAportes.setOpaque(false);
-        bloqueAportes.setAlignmentX(Component.LEFT_ALIGNMENT);
+    private JComponent crearBloqueAportes() {
+        JPanel bloque = new JPanel(new BorderLayout(0, TemaFluent.ESPACIO_S));
+        bloque.setOpaque(false);
+        bloque.setAlignmentX(Component.LEFT_ALIGNMENT);
         configurarTituloSeccion(tituloAportes);
-        bloqueAportes.add(tituloAportes);
-        bloqueAportes.add(Box.createVerticalStrut(6));
+        bloque.add(tituloAportes, BorderLayout.NORTH);
+
         aportes.setLayout(new BoxLayout(aportes, BoxLayout.Y_AXIS));
         aportes.setOpaque(false);
         aportes.setAlignmentX(Component.LEFT_ALIGNMENT);
-        bloqueAportes.add(aportes);
+        bloque.add(aportes, BorderLayout.CENTER);
+        return bloque;
+    }
 
-        gbc.gridx = 0;
-        gbc.weightx = 1;
-        gbc.insets = new Insets(0, 0, 0, 12);
-        inferior.add(bloqueAportes, gbc);
+    private JComponent crearBloqueLineaTiempo() {
+        JPanel bloque = new JPanel(new BorderLayout(0, TemaFluent.ESPACIO_S));
+        bloque.setOpaque(false);
+        bloque.setAlignmentX(Component.LEFT_ALIGNMENT);
+        bloque.add(tituloSeccion("Línea de tiempo"), BorderLayout.NORTH);
 
-        JPanel bloqueTiempo = new JPanel();
-        bloqueTiempo.setLayout(new BoxLayout(bloqueTiempo, BoxLayout.Y_AXIS));
-        bloqueTiempo.setOpaque(false);
-        bloqueTiempo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        bloqueTiempo.add(tituloSeccion("LÍNEA DE TIEMPO"));
-        bloqueTiempo.add(Box.createVerticalStrut(6));
-        JPanel cajaTiempo = new JPanel(new BorderLayout());
-        cajaTiempo.setBackground(TemaEditorial.SUPERFICIE_SECUNDARIA);
-        cajaTiempo.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(TemaEditorial.BORDE_SUBTIL),
-                new EmptyBorder(6, 6, 6, 6)));
-        cajaTiempo.setAlignmentX(Component.LEFT_ALIGNMENT);
-        cajaTiempo.add(lineaTiempo);
-        bloqueTiempo.add(cajaTiempo);
-
-        gbc.gridx = 1;
-        gbc.insets = new Insets(0, 0, 0, 0);
-        inferior.add(bloqueTiempo, gbc);
-        return inferior;
+        PanelTranslucido caja = new PanelTranslucido(new BorderLayout(),
+                TemaFluent.CAPA_TARJETA, TemaFluent.BORDE_SUBTIL, TemaFluent.RADIO_TARJETA);
+        caja.setBorder(new EmptyBorder(10, 16, 10, 16));
+        caja.add(lineaTiempo, BorderLayout.CENTER);
+        bloque.add(caja, BorderLayout.CENTER);
+        return bloque;
     }
 
     public void setCientifico(Cientifico cientifico) {
@@ -295,7 +255,6 @@ public class PanelFicha extends JPanel implements Scrollable {
         if (cientifico == null) {
             haySeleccion = false;
             botonBiografia.setVisible(false);
-            copiarId.setEnabled(false);
             tarjetas.show(this, CARD_VACIO);
             revalidate();
             repaint();
@@ -303,35 +262,34 @@ public class PanelFicha extends JPanel implements Scrollable {
         }
         haySeleccion = true;
         nombre.setText(cientifico.getNombreCompleto());
-        area.setText(cientifico.getAreaPrincipal().getDescripcion());
-        idCompleto.setText(cientifico.getId());
-        copiarId.setEnabled(true);
+        area.setText(cientifico.getAreaPrincipal().getDescripcion()
+                + " · " + cientifico.getNacionalidad());
         botonBiografia.setVisible(UrlReferencia.esValida(cientifico.getUrlReferencia()));
         avatar.actualizar(PerfilVisualHelper.extraerIniciales(cientifico.getNombreCompleto()),
-                TemaEditorial.colorArea(cientifico.getAreaPrincipal()));
+                TemaFluent.AVATAR);
 
         PerfilVisualHelper.EstadoYEdad estadoYEdad = PerfilVisualHelper.formatearEstadoYEdad(
                 cientifico.getFechaNacimiento(), cientifico.getFechaDefuncion(), LocalDate.now());
         boolean vigente = cientifico.getFechaDefuncion() == null;
-        metaNacionalidad.setTexto(cientifico.getNacionalidad());
-        metaNacimiento.setTexto(cientifico.getFechaNacimiento() + " · "
-                + estadoYEdad.edad() + " años");
-        metaArea.setTexto(cientifico.getAreaPrincipal().getDescripcion());
+        metaNacimiento.setTexto(cientifico.getFechaNacimiento().toString());
         if (vigente) {
-            metaEstado.setComponentes(new Pildora("Vigente", TemaEditorial.VIGENTE,
-                    TemaEditorial.VIGENTE_FONDO));
+            metaFallecimiento.setTexto("—");
+            metaEstado.setComponentes(new Pildora("Vigente", TemaFluent.VIGENTE,
+                            TemaFluent.VIGENTE_FONDO),
+                    valor(estadoYEdad.edad() + " años"));
         } else {
-            metaEstado.setComponentes(new Pildora("Fallecido", TemaEditorial.FALLECIDO,
-                            TemaEditorial.FALLECIDO_FONDO),
-                    valor(cientifico.getFechaDefuncion().toString()));
+            metaFallecimiento.setTexto(cientifico.getFechaDefuncion().toString());
+            metaEstado.setComponentes(new Pildora("Fallecido", TemaFluent.FALLECIDO,
+                            TemaFluent.FALLECIDO_FONDO),
+                    valor(estadoYEdad.edad() + " años"));
         }
 
         sintesis.setText(cientifico.getSintesisBiografica());
         aportes.removeAll();
-        tituloAportes.setText("APORTES CIENTÍFICOS (" + cientifico.getAportes().size() + ")");
+        tituloAportes.setText("Aportes científicos (" + cientifico.getAportes().size() + ")");
         for (AporteCientifico aporte : cientifico.getAportes()) {
             aportes.add(tarjetaAporte(aporte));
-            aportes.add(Box.createVerticalStrut(6));
+            aportes.add(Box.createVerticalStrut(TemaFluent.ESPACIO_XS));
         }
         lineaTiempo.setHitos(PerfilVisualHelper.construirHitosCronologicos(cientifico));
         tarjetas.show(this, CARD_FICHA);
@@ -380,13 +338,21 @@ public class PanelFicha extends JPanel implements Scrollable {
         }.execute();
     }
 
-    private void copiarId() {
-        if (seleccionado == null) {
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        int ancho = getWidth();
+        int alto = getHeight();
+        if (ancho <= 0 || alto <= 0) {
             return;
         }
-        Toolkit.getDefaultToolkit().getSystemClipboard()
-                .setContents(new StringSelection(seleccionado.getId()), null);
-        alEstado.accept("[OK] ID copiado");
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(TemaFluent.CAPA_FICHA);
+        g2.fillRoundRect(0, 0, ancho, alto, TemaFluent.RADIO_TARJETA, TemaFluent.RADIO_TARJETA);
+        g2.setColor(TemaFluent.BORDE_SUBTIL);
+        g2.drawRoundRect(0, 0, ancho - 1, alto - 1, TemaFluent.RADIO_TARJETA, TemaFluent.RADIO_TARJETA);
+        g2.dispose();
     }
 
     @Override
@@ -401,7 +367,7 @@ public class PanelFicha extends JPanel implements Scrollable {
 
     @Override
     public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-        int base = orientation == javax.swing.SwingConstants.VERTICAL
+        int base = orientation == SwingConstants.VERTICAL
                 ? visibleRect.height : visibleRect.width;
         return Math.max(32, base - 32);
     }
@@ -417,34 +383,39 @@ public class PanelFicha extends JPanel implements Scrollable {
     }
 
     private static JPanel tarjetaAporte(AporteCientifico aporte) {
-        JPanel tarjeta = new JPanel(new BorderLayout(10, 0));
-        tarjeta.setBackground(TemaEditorial.SUPERFICIE_SECUNDARIA);
-        tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(TemaEditorial.BORDE_SUBTIL),
-                new EmptyBorder(8, 10, 8, 10)));
+        PanelTranslucido tarjeta = new PanelTranslucido(new BorderLayout(16, 0),
+                TemaFluent.CAPA_TARJETA, TemaFluent.BORDE_SUBTIL, TemaFluent.RADIO_TARJETA);
+        tarjeta.setBorder(new EmptyBorder(10, 16, 10, 16));
         tarjeta.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel barra = new JPanel();
-        barra.setPreferredSize(new Dimension(4, 10));
-        barra.setBackground(TemaEditorial.colorTipoAporte(aporte.getTipo()));
-        tarjeta.add(barra, BorderLayout.WEST);
-
-        JPanel contenido = new JPanel();
-        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
-        contenido.setOpaque(false);
-        JLabel tipo = new JLabel(aporte.getTipo().getDescripcion().toUpperCase(Locale.ROOT));
-        tipo.setFont(TemaEditorial.fuenteCuerpoNegrita(10));
-        tipo.setForeground(TemaEditorial.colorTipoAporte(aporte.getTipo()));
-        JLabel titulo = new JLabel(aporte.getTitulo());
-        titulo.setFont(TemaEditorial.fuenteCuerpoNegrita(13));
-        titulo.setForeground(TemaEditorial.TEXTO_PRIMARIO);
         JLabel anio = new JLabel(String.valueOf(aporte.getAnio()));
-        anio.setFont(TemaEditorial.fuenteCuerpo(11));
-        anio.setForeground(TemaEditorial.TEXTO_ATENUADO);
-        contenido.add(tipo);
-        contenido.add(titulo);
-        contenido.add(anio);
-        tarjeta.add(contenido, BorderLayout.CENTER);
+        anio.setFont(TemaFluent.fuenteCuerpoNegrita(14));
+        anio.setForeground(TemaFluent.ACENTO);
+        anio.setPreferredSize(new Dimension(40, 18));
+        anio.setVerticalAlignment(SwingConstants.TOP);
+        tarjeta.add(anio, BorderLayout.WEST);
+
+        JPanel centro = new JPanel();
+        centro.setLayout(new BoxLayout(centro, BoxLayout.Y_AXIS));
+        centro.setOpaque(false);
+        JLabel titulo = new JLabel(aporte.getTitulo());
+        titulo.setFont(TemaFluent.fuenteCuerpo(14));
+        titulo.setForeground(TemaFluent.TEXTO_PRIMARIO);
+        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        TextoEnvuelto descripcion = new TextoEnvuelto(aporte.getDescripcion());
+        descripcion.setFont(TemaFluent.fuenteCuerpo(12));
+        descripcion.setForeground(TemaFluent.TEXTO_SECUNDARIO);
+        descripcion.setAlignmentX(Component.LEFT_ALIGNMENT);
+        centro.add(titulo);
+        centro.add(Box.createVerticalStrut(2));
+        centro.add(descripcion);
+        tarjeta.add(centro, BorderLayout.CENTER);
+
+        JLabel tipo = new JLabel(aporte.getTipo().getDescripcion());
+        tipo.setFont(TemaFluent.fuenteCuerpo(12));
+        tipo.setForeground(TemaFluent.TEXTO_SECUNDARIO);
+        tipo.setVerticalAlignment(SwingConstants.TOP);
+        tarjeta.add(tipo, BorderLayout.EAST);
         return tarjeta;
     }
 
@@ -455,39 +426,40 @@ public class PanelFicha extends JPanel implements Scrollable {
     }
 
     private static void configurarTituloSeccion(JLabel etiqueta) {
-        etiqueta.setFont(TemaEditorial.fuenteCuerpoNegrita(11));
-        etiqueta.setForeground(TemaEditorial.TEXTO_ATENUADO);
+        etiqueta.setFont(TemaFluent.fuenteSeminegrita(16));
+        etiqueta.setForeground(TemaFluent.TEXTO_PRIMARIO);
         etiqueta.setAlignmentX(Component.LEFT_ALIGNMENT);
     }
 
     private static JLabel valor(String texto) {
         JLabel etiqueta = new JLabel(texto);
-        etiqueta.setFont(TemaEditorial.fuenteCuerpo(12));
-        etiqueta.setForeground(TemaEditorial.TEXTO_PRIMARIO);
+        etiqueta.setFont(TemaFluent.fuenteCuerpo(14));
+        etiqueta.setForeground(TemaFluent.TEXTO_PRIMARIO);
         return etiqueta;
     }
 
     /**
-     * Tarjeta compacta de metadatos con un título atenuado y contenido
+     * Tarjeta compacta de metadatos con título secundario y contenido
      * intercambiable.
      */
-    private static final class TarjetaMeta extends JPanel {
+    private static final class TarjetaMeta extends PanelTranslucido {
 
         private final JPanel contenido = new JPanel();
 
         TarjetaMeta(String titulo) {
+            super((LayoutManager) null, TemaFluent.CAPA_TARJETA,
+                    TemaFluent.BORDE_SUBTIL, TemaFluent.RADIO_TARJETA);
             setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            setBackground(TemaEditorial.SUPERFICIE_SECUNDARIA);
-            setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(TemaEditorial.BORDE_SUBTIL),
-                    new EmptyBorder(10, 12, 10, 12)));
+            setBorder(new EmptyBorder(12, 16, 12, 16));
             setAlignmentX(Component.LEFT_ALIGNMENT);
-            JLabel etiqueta = new JLabel(titulo.toUpperCase(Locale.ROOT));
-            etiqueta.setFont(TemaEditorial.fuenteCuerpoNegrita(10));
-            etiqueta.setForeground(TemaEditorial.TEXTO_ATENUADO);
+
+            JLabel etiqueta = new JLabel(titulo);
+            etiqueta.setFont(TemaFluent.fuenteCuerpo(12));
+            etiqueta.setForeground(TemaFluent.TEXTO_SECUNDARIO);
             etiqueta.setAlignmentX(Component.LEFT_ALIGNMENT);
             add(etiqueta);
             add(Box.createVerticalStrut(6));
+
             contenido.setLayout(new BoxLayout(contenido, BoxLayout.X_AXIS));
             contenido.setOpaque(false);
             contenido.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -506,7 +478,7 @@ public class PanelFicha extends JPanel implements Scrollable {
             contenido.removeAll();
             for (JComponent componente : componentes) {
                 contenido.add(componente);
-                contenido.add(Box.createHorizontalStrut(4));
+                contenido.add(Box.createHorizontalStrut(6));
             }
             contenido.add(Box.createHorizontalGlue());
             contenido.revalidate();

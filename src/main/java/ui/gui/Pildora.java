@@ -18,7 +18,7 @@ public class Pildora extends JLabel {
         super(texto);
         this.fondo = fondo;
         setForeground(colorTexto);
-        setFont(TemaEditorial.fuenteCuerpoNegrita(11));
+        setFont(TemaFluent.fuenteCuerpoNegrita(11));
         setBorder(new EmptyBorder(3, 8, 3, 8));
         setOpaque(false);
     }

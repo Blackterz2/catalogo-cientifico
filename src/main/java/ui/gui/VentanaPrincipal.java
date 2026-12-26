@@ -14,22 +14,24 @@ import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
-import javax.swing.ScrollPaneConstants;
-import javax.swing.JSplitPane;
+import javax.swing.JToggleButton;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.JToggleButton;
+import javax.swing.JViewport;
 import javax.swing.ListSelectionModel;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
@@ -39,11 +41,12 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.TableRowSorter;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import java.awt.Rectangle;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -54,9 +57,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Ventana principal master-detail con dirección de arte Editorial Cálido:
- * tarjetas/tabla a la izquierda, ficha biográfica a la derecha, filtros en
- * vivo, roles y acciones según permisos.
+ * Ventana principal del catálogo con el tema Fluent oscuro: barra superior,
+ * navegación por área (184 px), lista de científicos (288 px) y ficha
+ * biográfica en el resto del ancho. Conserva roles, filtros y acciones.
  */
 public class VentanaPrincipal extends JFrame {
 
@@ -66,8 +69,7 @@ public class VentanaPrincipal extends JFrame {
     private final AutenticadorAdmin autenticador = new AutenticadorAdmin();
 
     private final JTextField campoBusqueda = new JTextField();
-    private final JComboBox<Object> comboArea = new JComboBox<>();
-    private final JButton botonAccesoAdmin = new JButton("Acceso Admin");
+    private final JButton botonAccesoAdmin = new JButton("Acceso admin");
 
     private final DefaultListModel<Cientifico> modeloTarjetas = new DefaultListModel<>();
     private final JList<Cientifico> listaTarjetas = new JList<>(modeloTarjetas);
@@ -80,18 +82,18 @@ public class VentanaPrincipal extends JFrame {
     private final JLabel estadoMensaje = new JLabel("[OK] Listo.");
     private final JProgressBar progreso = new JProgressBar();
 
-    private final JButton botonCrear = new JButton("+ Nuevo Científico");
-    private final JButton botonActualizar = new JButton("Editar Ficha");
+    private final JButton botonCrear = new JButton("+ Nuevo científico");
+    private final JButton botonActualizar = new JButton("Editar ficha");
     private final JButton botonEliminar = new JButton("Eliminar");
-    private final JButton botonAgregarAporte = new JButton("+ Agregar Aporte");
-    private final JButton botonRemoverAporte = new JButton("Eliminar Aporte");
-    private final JButton botonExportar = new JButton("Exportar Ficha");
+    private final JButton botonAgregarAporte = new JButton("+ Agregar aporte");
+    private final JButton botonRemoverAporte = new JButton("Eliminar aporte");
+    private final JButton botonExportar = new JButton("Exportar ficha");
     private JPanel panelAccionesAdmin;
+    private JPanel filaAccionesAdmin;
 
     private final PanelFicha panelFicha = new PanelFicha(this::estado);
 
     private JTable tabla;
-    private JSplitPane splitPrincipal;
     private boolean actualizandoSeleccion;
 
     public VentanaPrincipal(CatalogoService service, ExportadorFicha exportador) {
@@ -104,6 +106,7 @@ public class VentanaPrincipal extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1200, 720);
         setMinimumSize(new Dimension(960, 600));
+        setBackground(TemaFluent.FONDO_INICIO);
         construirUi();
         sincronizarListaTarjetas();
         modelo.seleccionarPrimero();
@@ -113,162 +116,142 @@ public class VentanaPrincipal extends JFrame {
         actualizarDetalle();
         actualizarBotones();
         setLocationRelativeTo(null);
-        SwingUtilities.invokeLater(() -> splitPrincipal.setDividerLocation(0.36));
     }
 
     private void construirUi() {
-        JPanel raiz = new JPanel(new BorderLayout());
-        raiz.setBackground(TemaEditorial.FONDO_VENTANA);
+        PanelFondoDegradado raiz = new PanelFondoDegradado();
+        raiz.setLayout(new BorderLayout());
         setContentPane(raiz);
 
         raiz.add(crearCabecera(), BorderLayout.NORTH);
         raiz.add(crearZonaCentral(), BorderLayout.CENTER);
         raiz.add(crearBarraEstado(), BorderLayout.SOUTH);
-
-        comboArea.addItem("Todas las áreas");
-        for (AreaConocimiento area : AreaConocimiento.values()) {
-            comboArea.addItem(area);
-        }
         registrarListeners();
     }
 
     private JComponent crearCabecera() {
         JPanel cabecera = new JPanel();
         cabecera.setLayout(new BoxLayout(cabecera, BoxLayout.Y_AXIS));
-        cabecera.setBackground(TemaEditorial.FONDO_VENTANA);
-        cabecera.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(0, 0, 1, 0, TemaEditorial.BORDE_SUBTIL),
-                new EmptyBorder(TemaEditorial.ESPACIO_M, TemaEditorial.ESPACIO_M,
-                        TemaEditorial.ESPACIO_S, TemaEditorial.ESPACIO_M)));
-        cabecera.add(crearFilaMarcaYFiltros());
-        cabecera.add(Box.createVerticalStrut(TemaEditorial.ESPACIO_XS));
-        cabecera.add(crearFilaAcciones());
+        cabecera.setOpaque(false);
+        cabecera.add(crearBarraSuperior());
+        cabecera.add(crearFilaAccionesAdmin());
         return cabecera;
     }
 
-    private JComponent crearFilaMarcaYFiltros() {
-        JPanel fila = new JPanel(new GridBagLayout());
-        fila.setOpaque(false);
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.gridy = 0;
+    private JComponent crearBarraSuperior() {
+        JPanel barra = new JPanel();
+        barra.setLayout(new BoxLayout(barra, BoxLayout.X_AXIS));
+        barra.setOpaque(false);
+        barra.setBorder(new EmptyBorder(4, TemaFluent.ESPACIO_L, TemaFluent.ESPACIO_M,
+                TemaFluent.ESPACIO_L));
+        barra.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel marca = new JPanel();
-        marca.setLayout(new BoxLayout(marca, BoxLayout.Y_AXIS));
-        marca.setOpaque(false);
-        JLabel titulo = new JLabel("Catálogo Biográfico Científico");
-        titulo.setFont(TemaEditorial.fuenteTitulo(20));
-        titulo.setForeground(TemaEditorial.TEXTO_PRIMARIO);
-        JLabel subtitulo = new JLabel("Archivo e Investigación Científica");
-        subtitulo.setFont(TemaEditorial.fuenteCuerpo(11));
-        subtitulo.setForeground(TemaEditorial.TEXTO_ATENUADO);
-        marca.add(titulo);
-        marca.add(subtitulo);
-
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_L + TemaEditorial.ESPACIO_S);
-        fila.add(marca, gbc);
+        JLabel marca = new JLabel("Catálogo");
+        marca.setFont(TemaFluent.fuenteSeminegrita(18));
+        marca.setForeground(TemaFluent.TEXTO_PRIMARIO);
+        marca.setVerticalAlignment(SwingConstants.CENTER);
+        fijarTamano(marca, 200, 32);
+        barra.add(marca);
+        barra.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_S));
 
         campoBusqueda.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT,
-                "Buscar por nombre, ID, área o aporte...");
+                "Buscar científico, aporte o área");
         campoBusqueda.putClientProperty(FlatClientProperties.TEXT_FIELD_SHOW_CLEAR_BUTTON, true);
-        TemaEditorial.aplicarEstilo(campoBusqueda, TemaEditorial.estiloCampoTexto());
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_S);
-        fila.add(campoBusqueda, gbc);
+        TemaFluent.aplicarEstilo(campoBusqueda, TemaFluent.estiloCampoTexto());
+        campoBusqueda.setFont(TemaFluent.fuenteCuerpo(14));
+        fijarTamano(campoBusqueda, 360, 32);
+        campoBusqueda.setAlignmentY(Component.CENTER_ALIGNMENT);
+        barra.add(campoBusqueda);
+        barra.add(Box.createHorizontalGlue());
 
-        gbc.weightx = 0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.insets = new Insets(0, 0, 0, TemaEditorial.ESPACIO_XS);
-        gbc.gridx = 2;
-        fila.add(etiqueta("Área:"), gbc);
-        gbc.gridx = 3;
-        fila.add(comboArea, gbc);
-        TemaEditorial.aplicarEstilo(botonAccesoAdmin, TemaEditorial.estiloBotonSecundario());
-        botonAccesoAdmin.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        botonAccesoAdmin.setFocusPainted(false);
-        gbc.gridx = 4;
-        gbc.insets = new Insets(0, TemaEditorial.ESPACIO_XS, 0, 0);
-        fila.add(botonAccesoAdmin, gbc);
-        return fila;
+        JToggleButton verTarjetas = new JToggleButton("Tarjetas", true);
+        JToggleButton verTabla = new JToggleButton("Tabla");
+        ButtonGroup grupoVistas = new ButtonGroup();
+        grupoVistas.add(verTarjetas);
+        grupoVistas.add(verTabla);
+        configurarControlBarra(verTarjetas, TemaFluent.estiloConmutador(), 0, 32);
+        configurarControlBarra(verTabla, TemaFluent.estiloConmutador(), 0, 32);
+        verTarjetas.addActionListener(e -> conmutador.show(panelVistas, "tarjetas"));
+        verTabla.addActionListener(e -> conmutador.show(panelVistas, "tabla"));
+        barra.add(verTarjetas);
+        barra.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_S));
+        barra.add(verTabla);
+        barra.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_S));
+
+        configurarControlBarra(botonExportar, TemaFluent.estiloBotonSecundario(), 0, 32);
+        barra.add(botonExportar);
+        barra.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_S));
+
+        configurarControlBarra(botonAccesoAdmin, TemaFluent.estiloBotonPrimario(), 0, 32);
+        barra.add(botonAccesoAdmin);
+        return barra;
     }
 
-    private JComponent crearFilaAcciones() {
+    private JComponent crearFilaAccionesAdmin() {
         JPanel fila = new JPanel();
         fila.setLayout(new BoxLayout(fila, BoxLayout.X_AXIS));
         fila.setOpaque(false);
-        configurarBoton(botonCrear, TemaEditorial.estiloBotonPrimario());
-        configurarBoton(botonActualizar, TemaEditorial.estiloBotonSecundario());
-        configurarBoton(botonEliminar, TemaEditorial.estiloBotonPeligro());
-        configurarBoton(botonAgregarAporte, TemaEditorial.estiloBotonSecundario());
-        configurarBoton(botonRemoverAporte, TemaEditorial.estiloBotonSecundario());
-        configurarBoton(botonExportar, TemaEditorial.estiloBotonSecundario());
+        fila.setBorder(new EmptyBorder(0, TemaFluent.ESPACIO_L, TemaFluent.ESPACIO_S,
+                TemaFluent.ESPACIO_L));
+        fila.setAlignmentX(Component.LEFT_ALIGNMENT);
+        filaAccionesAdmin = fila;
+
+        configurarBoton(botonCrear, TemaFluent.estiloBotonPrimario());
+        configurarBoton(botonActualizar, TemaFluent.estiloBotonSecundario());
+        configurarBoton(botonEliminar, TemaFluent.estiloBotonPeligro());
+        configurarBoton(botonAgregarAporte, TemaFluent.estiloBotonSecundario());
+        configurarBoton(botonRemoverAporte, TemaFluent.estiloBotonSecundario());
 
         panelAccionesAdmin = new JPanel();
         panelAccionesAdmin.setLayout(new BoxLayout(panelAccionesAdmin, BoxLayout.X_AXIS));
         panelAccionesAdmin.setOpaque(false);
         panelAccionesAdmin.add(botonCrear);
-        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_XS));
         panelAccionesAdmin.add(botonActualizar);
-        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_XS));
         panelAccionesAdmin.add(botonEliminar);
-        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_XS));
         panelAccionesAdmin.add(botonAgregarAporte);
-        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaEditorial.ESPACIO_XS));
+        panelAccionesAdmin.add(Box.createHorizontalStrut(TemaFluent.ESPACIO_XS));
         panelAccionesAdmin.add(botonRemoverAporte);
 
         fila.add(panelAccionesAdmin);
         fila.add(Box.createHorizontalGlue());
-        fila.add(botonExportar);
         return fila;
     }
 
     private JComponent crearZonaCentral() {
-        splitPrincipal = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
-                crearPanelIzquierdo(), crearPanelDerecho());
-        splitPrincipal.setResizeWeight(0.36);
-        splitPrincipal.setDividerSize(8);
-        splitPrincipal.setBorder(null);
-        splitPrincipal.setBackground(TemaEditorial.FONDO_VENTANA);
-        return splitPrincipal;
+        JPanel zona = new JPanel(new BorderLayout());
+        zona.setOpaque(false);
+        zona.add(new PanelNavegacionAreas(this::aplicarFiltroArea), BorderLayout.WEST);
+
+        JPanel centro = new JPanel(new BorderLayout());
+        centro.setOpaque(false);
+        centro.add(crearPanelLista(), BorderLayout.WEST);
+        centro.add(crearPanelDerecho(), BorderLayout.CENTER);
+        zona.add(centro, BorderLayout.CENTER);
+        return zona;
     }
 
-    private JComponent crearPanelIzquierdo() {
-        JPanel panel = new JPanel(new BorderLayout(0, TemaEditorial.ESPACIO_XS));
-        panel.setBackground(TemaEditorial.FONDO_VENTANA);
-        panel.setBorder(new EmptyBorder(0, TemaEditorial.ESPACIO_M, 0, TemaEditorial.ESPACIO_XS));
+    private JComponent crearPanelLista() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setOpaque(false);
+        panel.setPreferredSize(new Dimension(TemaFluent.ANCHO_LISTA, 0));
+        panel.setMinimumSize(new Dimension(TemaFluent.ANCHO_LISTA, 0));
+        panel.setMaximumSize(new Dimension(TemaFluent.ANCHO_LISTA, Integer.MAX_VALUE));
 
-        JPanel cabecera = new JPanel();
-        cabecera.setLayout(new BoxLayout(cabecera, BoxLayout.X_AXIS));
+        JPanel cabecera = new JPanel(new BorderLayout());
         cabecera.setOpaque(false);
-        contador.setFont(TemaEditorial.fuenteCuerpoNegrita(12));
-        contador.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
-        cabecera.add(contador);
-        cabecera.add(Box.createHorizontalGlue());
-
-        JToggleButton verTarjetas = new JToggleButton("Tarjetas", true);
-        JToggleButton verTabla = new JToggleButton("Tabla");
-        ButtonGroup grupo = new ButtonGroup();
-        grupo.add(verTarjetas);
-        grupo.add(verTabla);
-        TemaEditorial.aplicarEstilo(verTarjetas, TemaEditorial.estiloConmutador());
-        TemaEditorial.aplicarEstilo(verTabla, TemaEditorial.estiloConmutador());
-        verTarjetas.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        verTabla.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        verTarjetas.addActionListener(e -> conmutador.show(panelVistas, "tarjetas"));
-        verTabla.addActionListener(e -> conmutador.show(panelVistas, "tabla"));
-        cabecera.add(verTarjetas);
-        cabecera.add(Box.createHorizontalStrut(4));
-        cabecera.add(verTabla);
+        cabecera.setBorder(new EmptyBorder(0, TemaFluent.ESPACIO_M, 6, TemaFluent.ESPACIO_M));
+        contador.setFont(TemaFluent.fuenteCuerpo(12));
+        contador.setForeground(TemaFluent.TEXTO_SECUNDARIO);
+        cabecera.add(contador, BorderLayout.WEST);
         panel.add(cabecera, BorderLayout.NORTH);
 
         configurarListaTarjetas();
         tabla = crearTabla();
         panelVistas.setOpaque(false);
+        panelVistas.setBorder(new EmptyBorder(0, TemaFluent.ESPACIO_S, 0, TemaFluent.ESPACIO_S));
         panelVistas.add(envolver(listaTarjetas), "tarjetas");
         panelVistas.add(envolver(tabla), "tabla");
         panel.add(panelVistas, BorderLayout.CENTER);
@@ -277,10 +260,11 @@ public class VentanaPrincipal extends JFrame {
 
     private void configurarListaTarjetas() {
         listaTarjetas.setCellRenderer(rendererTarjetas);
-        listaTarjetas.setFixedCellHeight(92);
+        listaTarjetas.setFixedCellHeight(TemaFluent.ALTO_TARJETA_LISTA);
         listaTarjetas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        listaTarjetas.setBackground(TemaEditorial.FONDO_VENTANA);
-        listaTarjetas.setBorder(new EmptyBorder(4, 0, 4, 0));
+        listaTarjetas.setOpaque(false);
+        listaTarjetas.setBackground(TemaFluent.TRANSPARENTE);
+        listaTarjetas.setBorder(new EmptyBorder(0, 0, 0, 0));
         listaTarjetas.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         listaTarjetas.addListSelectionListener(e -> {
             if (e.getValueIsAdjusting() || actualizandoSeleccion) {
@@ -294,7 +278,7 @@ public class VentanaPrincipal extends JFrame {
         listaTarjetas.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseMoved(MouseEvent e) {
-                int indice = listaTarjetas.locationToIndex(e.getPoint());
+                int indice = indiceCeldaTarjeta(e.getPoint());
                 if (indice != rendererTarjetas.getIndiceHover()) {
                     rendererTarjetas.setIndiceHover(indice);
                     listaTarjetas.repaint();
@@ -303,11 +287,58 @@ public class VentanaPrincipal extends JFrame {
         });
         listaTarjetas.addMouseListener(new MouseAdapter() {
             @Override
+            public void mousePressed(MouseEvent e) {
+                mostrarMenuContextualLista(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                mostrarMenuContextualLista(e);
+            }
+
+            @Override
             public void mouseExited(MouseEvent e) {
                 rendererTarjetas.setIndiceHover(-1);
                 listaTarjetas.repaint();
             }
         });
+    }
+
+    private int indiceCeldaTarjeta(java.awt.Point punto) {
+        int indice = listaTarjetas.locationToIndex(punto);
+        if (indice < 0) {
+            return -1;
+        }
+        Rectangle limites = listaTarjetas.getCellBounds(indice, indice);
+        return limites != null && limites.contains(punto) ? indice : -1;
+    }
+
+    private void mostrarMenuContextualLista(MouseEvent evento) {
+        if (!evento.isPopupTrigger()) {
+            return;
+        }
+        int indice = indiceCeldaTarjeta(evento.getPoint());
+        if (indice < 0) {
+            return;
+        }
+        if (!listaTarjetas.isSelectedIndex(indice)) {
+            listaTarjetas.setSelectedIndex(indice);
+            listaTarjetas.ensureIndexIsVisible(indice);
+        }
+        JPopupMenu menu = new JPopupMenu();
+        JMenuItem copiarId = new JMenuItem("Copiar ID");
+        copiarId.addActionListener(e -> copiarIdCientifico(modeloTarjetas.getElementAt(indice)));
+        menu.add(copiarId);
+        menu.show(listaTarjetas, evento.getX(), evento.getY());
+    }
+
+    private void copiarIdCientifico(Cientifico cientifico) {
+        if (cientifico == null) {
+            return;
+        }
+        Toolkit.getDefaultToolkit().getSystemClipboard()
+                .setContents(new StringSelection(cientifico.getId()), null);
+        estado("[OK] ID copiado");
     }
 
     private JTable crearTabla() {
@@ -334,7 +365,9 @@ public class VentanaPrincipal extends JFrame {
     private JComponent crearPanelDerecho() {
         JScrollPane scroll = new JScrollPane(panelFicha);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(TemaEditorial.FONDO_VENTANA);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         return scroll;
@@ -342,15 +375,15 @@ public class VentanaPrincipal extends JFrame {
 
     private JComponent crearBarraEstado() {
         JPanel barra = new JPanel(new BorderLayout(8, 0));
-        barra.setBackground(TemaEditorial.SUPERFICIE_SECUNDARIA);
+        barra.setOpaque(false);
         barra.setBorder(BorderFactory.createCompoundBorder(
-                new MatteBorder(1, 0, 0, 0, TemaEditorial.BORDE_SUBTIL),
-                new EmptyBorder(6, TemaEditorial.ESPACIO_M, 6, TemaEditorial.ESPACIO_M)));
+                new MatteBorder(1, 0, 0, 0, TemaFluent.BORDE_SUBTIL),
+                new EmptyBorder(6, TemaFluent.ESPACIO_L, 6, TemaFluent.ESPACIO_L)));
 
-        estadoConteo.setFont(TemaEditorial.fuenteCuerpo(11));
-        estadoConteo.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
-        estadoMensaje.setFont(TemaEditorial.fuenteCuerpo(11));
-        estadoMensaje.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
+        estadoConteo.setFont(TemaFluent.fuenteCuerpo(12));
+        estadoConteo.setForeground(TemaFluent.TEXTO_SECUNDARIO);
+        estadoMensaje.setFont(TemaFluent.fuenteCuerpo(12));
+        estadoMensaje.setForeground(TemaFluent.TEXTO_SECUNDARIO);
 
         progreso.setIndeterminate(true);
         progreso.setVisible(false);
@@ -363,12 +396,12 @@ public class VentanaPrincipal extends JFrame {
         return barra;
     }
 
+    private void aplicarFiltroArea(AreaConocimiento area) {
+        modelo.setAreaFiltro(area);
+        trasCambioDeFiltro();
+    }
+
     private void registrarListeners() {
-        comboArea.addActionListener(e -> {
-            Object seleccion = comboArea.getSelectedItem();
-            modelo.setAreaFiltro(seleccion instanceof AreaConocimiento area ? area : null);
-            trasCambioDeFiltro();
-        });
         campoBusqueda.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -421,7 +454,10 @@ public class VentanaPrincipal extends JFrame {
         if (panelAccionesAdmin != null) {
             panelAccionesAdmin.setVisible(esAdmin);
         }
-        botonAccesoAdmin.setText(esAdmin ? "Cerrar sesión" : "Acceso Admin");
+        if (filaAccionesAdmin != null) {
+            filaAccionesAdmin.setVisible(esAdmin);
+        }
+        botonAccesoAdmin.setText(esAdmin ? "Cerrar sesión" : "Acceso admin");
         revalidate();
         repaint();
     }
@@ -699,24 +735,42 @@ public class VentanaPrincipal extends JFrame {
         estadoMensaje.setText(mensaje);
     }
 
-    private static JLabel etiqueta(String texto) {
-        JLabel etiqueta = new JLabel(texto);
-        etiqueta.setFont(TemaEditorial.fuenteCuerpo(12));
-        etiqueta.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
-        return etiqueta;
+    private static void configurarControlBarra(JComponent control, String estilo,
+                                               int anchoFijo, int alto) {
+        TemaFluent.aplicarEstilo(control, estilo);
+        control.setFont(TemaFluent.fuenteCuerpo(14));
+        if (control instanceof JButton boton) {
+            boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        } else if (control instanceof JToggleButton boton) {
+            boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
+        Dimension preferido = control.getPreferredSize();
+        int ancho = anchoFijo > 0 ? anchoFijo : preferido.width;
+        int altura = Math.max(alto, preferido.height);
+        fijarTamano(control, ancho, altura);
+        control.setAlignmentY(Component.CENTER_ALIGNMENT);
     }
 
     private static void configurarBoton(JButton boton, String estilo) {
-        TemaEditorial.aplicarEstilo(boton, estilo);
+        TemaFluent.aplicarEstilo(boton, estilo);
+        boton.setFont(TemaFluent.fuenteCuerpo(14));
         boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        boton.setFocusPainted(false);
     }
 
-    private static JScrollPane envolver(java.awt.Component componente) {
+    private static void fijarTamano(JComponent componente, int ancho, int alto) {
+        Dimension dimension = new Dimension(ancho, alto);
+        componente.setPreferredSize(dimension);
+        componente.setMinimumSize(dimension);
+        componente.setMaximumSize(dimension);
+    }
+
+    private static JScrollPane envolver(Component componente) {
         JScrollPane scroll = new JScrollPane(componente);
         scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.getViewport().setBackground(TemaEditorial.FONDO_VENTANA);
-        scroll.setBackground(TemaEditorial.FONDO_VENTANA);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
         return scroll;
     }
 }

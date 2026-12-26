@@ -1,12 +1,15 @@
 package ui;
 
-import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.FlatDarkLaf;
 import exception.CatalogoException;
 import repository.ExportadorFicha;
 import repository.JsonCientificoRepository;
 import service.CatalogoService;
+import ui.gui.TemaFluent;
 import ui.gui.VentanaPrincipal;
 
+import javax.swing.JDialog;
+import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.nio.file.Path;
@@ -51,14 +54,17 @@ public final class Main {
     }
 
     /**
-     * Aplica FlatLaf Light y, si no está disponible, cae silenciosamente al
-     * Look & Feel del sistema.
+     * Aplica FlatLaf Dark con decoraciones unificadas y, si no está
+     * disponible, cae silenciosamente al Look & Feel del sistema.
      */
     private static void configurarLookAndFeel() {
         try {
-            if (FlatLightLaf.setup()) {
-                return;
-            }
+            FlatDarkLaf.setup();
+            UIManager.put("defaultFont", TemaFluent.fuenteCuerpo(14));
+            UIManager.put("TitlePane.unifiedBackground", true);
+            JFrame.setDefaultLookAndFeelDecorated(true);
+            JDialog.setDefaultLookAndFeelDecorated(true);
+            return;
         } catch (RuntimeException e) {
             // Se intenta el fallback del sistema.
         }

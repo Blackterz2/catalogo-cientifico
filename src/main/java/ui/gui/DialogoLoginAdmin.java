@@ -45,7 +45,7 @@ public class DialogoLoginAdmin extends JDialog {
 
     private void construirUi() {
         JPanel raiz = new JPanel(new BorderLayout(0, 12));
-        raiz.setBackground(TemaEditorial.FONDO_VENTANA);
+        raiz.setBackground(TemaFluent.FONDO_INICIO);
         raiz.setBorder(new EmptyBorder(20, 20, 16, 20));
         setContentPane(raiz);
 
@@ -53,11 +53,11 @@ public class DialogoLoginAdmin extends JDialog {
         encabezado.setLayout(new BoxLayout(encabezado, BoxLayout.Y_AXIS));
         encabezado.setOpaque(false);
         JLabel titulo = new JLabel("Acceso de administrador");
-        titulo.setFont(TemaEditorial.fuenteTitulo(18));
-        titulo.setForeground(TemaEditorial.TEXTO_PRIMARIO);
+        titulo.setFont(TemaFluent.fuenteSeminegrita(18));
+        titulo.setForeground(TemaFluent.TEXTO_PRIMARIO);
         JLabel indicacion = new JLabel("Ingrese la contraseña para habilitar las acciones de gestión.");
-        indicacion.setFont(TemaEditorial.fuenteCuerpo(12));
-        indicacion.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
+        indicacion.setFont(TemaFluent.fuenteCuerpo(12));
+        indicacion.setForeground(TemaFluent.TEXTO_SECUNDARIO);
         encabezado.add(titulo);
         encabezado.add(Box.createVerticalStrut(4));
         encabezado.add(indicacion);
@@ -67,11 +67,12 @@ public class DialogoLoginAdmin extends JDialog {
         formulario.setLayout(new BoxLayout(formulario, BoxLayout.Y_AXIS));
         formulario.setOpaque(false);
         JLabel etiqueta = new JLabel("Contraseña:");
-        etiqueta.setFont(TemaEditorial.fuenteCuerpoNegrita(12));
-        etiqueta.setForeground(TemaEditorial.TEXTO_SECUNDARIO);
+        etiqueta.setFont(TemaFluent.fuenteCuerpoNegrita(12));
+        etiqueta.setForeground(TemaFluent.TEXTO_SECUNDARIO);
         etiqueta.setAlignmentX(LEFT_ALIGNMENT);
         campoClave.setAlignmentX(LEFT_ALIGNMENT);
-        TemaEditorial.aplicarEstilo(campoClave, TemaEditorial.estiloCampoTexto());
+        campoClave.setFont(TemaFluent.fuenteCuerpo(14));
+        TemaFluent.aplicarEstilo(campoClave, TemaFluent.estiloCampoTexto());
         formulario.add(etiqueta);
         formulario.add(Box.createVerticalStrut(6));
         formulario.add(campoClave);
@@ -79,8 +80,10 @@ public class DialogoLoginAdmin extends JDialog {
 
         botonIngresar.addActionListener(e -> intentarIngresar());
         botonCancelar.addActionListener(e -> dispose());
-        TemaEditorial.aplicarEstilo(botonIngresar, TemaEditorial.estiloBotonPrimario());
-        TemaEditorial.aplicarEstilo(botonCancelar, TemaEditorial.estiloBotonSecundario());
+        TemaFluent.aplicarEstilo(botonIngresar, TemaFluent.estiloBotonPrimario());
+        TemaFluent.aplicarEstilo(botonCancelar, TemaFluent.estiloBotonSecundario());
+        botonIngresar.setFont(TemaFluent.fuenteCuerpo(14));
+        botonCancelar.setFont(TemaFluent.fuenteCuerpo(14));
         botonIngresar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         botonCancelar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
