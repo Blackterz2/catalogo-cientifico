@@ -17,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.JViewport;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingWorker;
 import javax.swing.border.EmptyBorder;
@@ -104,26 +105,38 @@ public class DialogoCientifico extends JDialog {
         botones.add(botonCancelar);
         botones.add(Box.createHorizontalStrut(8));
         botones.add(botonGuardar);
+        botones.setOpaque(false);
         raiz.add(botones, BorderLayout.SOUTH);
 
-        raiz.setBackground(TemaEditorial.FONDO_VENTANA);
-        formulario.setBackground(TemaEditorial.FONDO_VENTANA);
+        raiz.setBackground(TemaFluent.FONDO_INICIO);
+        formulario.setBackground(TemaFluent.FONDO_INICIO);
         for (JTextField campo : new JTextField[]{campoNombre, campoNacionalidad,
                 campoNacimiento, campoDefuncion, campoUrlReferencia}) {
-            TemaEditorial.aplicarEstilo(campo, TemaEditorial.estiloCampoTexto());
+            campo.setFont(TemaFluent.fuenteCuerpo(14));
+            TemaFluent.aplicarEstilo(campo, TemaFluent.estiloCampoTexto());
         }
-        TemaEditorial.aplicarEstilo(campoArea, TemaEditorial.estiloCampoTexto());
-        TemaEditorial.aplicarEstilo(botonGuardar, TemaEditorial.estiloBotonPrimario());
-        TemaEditorial.aplicarEstilo(botonCancelar, TemaEditorial.estiloBotonSecundario());
+        campoArea.setFont(TemaFluent.fuenteCuerpo(14));
+        TemaFluent.aplicarEstilo(campoArea, TemaFluent.estiloCampoTexto());
+        campoSintesis.setFont(TemaFluent.fuenteCuerpo(14));
+        campoSintesis.setForeground(TemaFluent.TEXTO_PRIMARIO);
+        campoSintesis.setCaretColor(TemaFluent.TEXTO_PRIMARIO);
+        botonGuardar.setFont(TemaFluent.fuenteCuerpo(14));
+        botonCancelar.setFont(TemaFluent.fuenteCuerpo(14));
+        TemaFluent.aplicarEstilo(botonGuardar, TemaFluent.estiloBotonPrimario());
+        TemaFluent.aplicarEstilo(botonCancelar, TemaFluent.estiloBotonSecundario());
+        botonGuardar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        botonCancelar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
     static JScrollPane crearScrollSintesis(JTextArea area) {
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
+        area.setFont(TemaFluent.fuenteCuerpo(14));
         JScrollPane scroll = new JScrollPane(area);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        TemaEditorial.aplicarEstilo(scroll, TemaEditorial.estiloCampoTexto());
+        scroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+        TemaFluent.aplicarEstilo(scroll, TemaFluent.estiloScrollTexto());
 
         int alturaLinea = area.getFontMetrics(area.getFont()).getHeight();
         int altura = Math.max(96, area.getRows() * alturaLinea + 16);
@@ -139,7 +152,10 @@ public class DialogoCientifico extends JDialog {
         gbc.gridy = fila;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        panel.add(new JLabel(etiqueta), gbc);
+        JLabel label = new JLabel(etiqueta);
+        label.setFont(TemaFluent.fuenteCuerpo(12));
+        label.setForeground(TemaFluent.TEXTO_SECUNDARIO);
+        panel.add(label, gbc);
         gbc.gridx = 1;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;

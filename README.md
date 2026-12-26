@@ -4,7 +4,7 @@ Aplicación de escritorio en Java para catalogar y consultar perfiles biográfic
 
 ## Características principales
 
-- **Interfaz Editorial Cálido** en Swing con **FlatLaf 3.8**: tema claro, tipografía cuidada y componentes con estados de foco y hover.
+- **Interfaz Fluent oscura** en Swing con **FlatLaf `FlatDarkLaf` 3.8**: degradado de fondo, capas translúcidas, tipografía Segoe UI y componentes con estados de foco y hover.
 - **Vista Tarjetas / Tabla** sincronizada: búsqueda, filtros por área de conocimiento, tipo de aporte y rango de fechas.
 - **Línea de tiempo cronológica** de los aportes científicos dentro de la ficha de cada científico.
 - **Exportación de fichas** individuales en `.txt` y `.json` con codificación UTF-8.
@@ -92,7 +92,7 @@ src/main/java
 │       ├── PanelLineaTiempo.java
 │       ├── CatalogoViewModel.java
 │       ├── CientificoTableModel.java
-│       ├── TemaEditorial.java
+│       ├── TemaFluent.java
 │       ├── AutenticadorAdmin.java
 │       ├── DialogoLoginAdmin.java
 │       ├── DialogoCientifico.java

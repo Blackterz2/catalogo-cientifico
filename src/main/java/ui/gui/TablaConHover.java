@@ -4,15 +4,21 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 
 /**
- * Tabla editorial con hover reactivo sobre la fila bajo el cursor.
+ * Tabla del tema oscuro con hover reactivo sobre la fila bajo el cursor y
+ * fondos translúcidos pintados sobre el degradado.
  */
 public class TablaConHover extends JTable {
 
@@ -20,22 +26,23 @@ public class TablaConHover extends JTable {
 
     public TablaConHover(TableModel modelo) {
         super(modelo);
+        setOpaque(false);
         setRowHeight(30);
         setShowVerticalLines(false);
         setShowHorizontalLines(true);
-        setGridColor(TemaEditorial.BORDE_SUBTIL);
+        setGridColor(TemaFluent.BORDE_SUBTIL);
         setIntercellSpacing(new Dimension(0, 1));
         setFillsViewportHeight(true);
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        setBackground(TemaEditorial.SUPERFICIE);
-        setSelectionBackground(TemaEditorial.TARJETA_SELECCIONADA);
-        setSelectionForeground(TemaEditorial.TEXTO_PRIMARIO);
-        setFont(TemaEditorial.fuenteCuerpo(12));
-        setForeground(TemaEditorial.TEXTO_PRIMARIO);
+        setSelectionBackground(TemaFluent.CAPA_SELECCION);
+        setSelectionForeground(TemaFluent.TEXTO_PRIMARIO);
+        setFont(TemaFluent.fuenteCuerpo(12));
+        setForeground(TemaFluent.TEXTO_PRIMARIO);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        getTableHeader().setBackground(TemaEditorial.SUPERFICIE_SECUNDARIA);
-        getTableHeader().setFont(TemaEditorial.fuenteCuerpoNegrita(11));
-        getTableHeader().setForeground(TemaEditorial.TEXTO_SECUNDARIO);
+        TemaFluent.aplicarEstilo(this, TemaFluent.estiloTabla());
+        getTableHeader().setBackground(TemaFluent.CAPA_BOTON);
+        getTableHeader().setFont(TemaFluent.fuenteCuerpoNegrita(11));
+        getTableHeader().setForeground(TemaFluent.TEXTO_SECUNDARIO);
         getTableHeader().setReorderingAllowed(false);
 
         addMouseMotionListener(new MouseMotionAdapter() {
@@ -58,13 +65,37 @@ public class TablaConHover extends JTable {
     }
 
     @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        int ancho = getWidth();
+        int alto = getHeight();
+        for (int fila = 0; fila < getRowCount(); fila++) {
+            Rectangle rect = getCellRect(fila, 0, true);
+            if (rect.y > alto) {
+                break;
+            }
+            if (rect.y + rect.height < 0) {
+                continue;
+            }
+            Color fondo = isRowSelected(fila) ? TemaFluent.CAPA_SELECCION
+                    : fila == filaHover ? TemaFluent.CAPA_TARJETA : null;
+            if (fondo != null) {
+                g2.setColor(fondo);
+                g2.fillRect(0, rect.y, ancho, rect.height);
+            }
+        }
+        g2.dispose();
+        super.paintComponent(g);
+    }
+
+    @Override
     public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
         Component componente = super.prepareRenderer(renderer, row, column);
-        if (!isRowSelected(row)) {
-            componente.setBackground(row == filaHover
-                    ? TemaEditorial.SUPERFICIE_SECUNDARIA : TemaEditorial.SUPERFICIE);
-            componente.setForeground(TemaEditorial.TEXTO_PRIMARIO);
+        if (componente instanceof javax.swing.JComponent jComponent) {
+            jComponent.setOpaque(false);
         }
+        componente.setForeground(TemaFluent.TEXTO_PRIMARIO);
         return componente;
     }
 }

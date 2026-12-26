@@ -86,16 +86,23 @@ public class DialogoAporte extends JDialog {
         botones.add(botonCancelar);
         botones.add(Box.createHorizontalStrut(8));
         botones.add(botonGuardar);
+        botones.setOpaque(false);
         raiz.add(botones, BorderLayout.SOUTH);
 
-        raiz.setBackground(TemaEditorial.FONDO_VENTANA);
-        formulario.setBackground(TemaEditorial.FONDO_VENTANA);
+        raiz.setBackground(TemaFluent.FONDO_INICIO);
+        formulario.setBackground(TemaFluent.FONDO_INICIO);
         for (JTextField campo : new JTextField[]{campoTitulo, campoDescripcion, campoAnio}) {
-            TemaEditorial.aplicarEstilo(campo, TemaEditorial.estiloCampoTexto());
+            campo.setFont(TemaFluent.fuenteCuerpo(14));
+            TemaFluent.aplicarEstilo(campo, TemaFluent.estiloCampoTexto());
         }
-        TemaEditorial.aplicarEstilo(campoTipo, TemaEditorial.estiloCampoTexto());
-        TemaEditorial.aplicarEstilo(botonGuardar, TemaEditorial.estiloBotonPrimario());
-        TemaEditorial.aplicarEstilo(botonCancelar, TemaEditorial.estiloBotonSecundario());
+        campoTipo.setFont(TemaFluent.fuenteCuerpo(14));
+        TemaFluent.aplicarEstilo(campoTipo, TemaFluent.estiloCampoTexto());
+        botonGuardar.setFont(TemaFluent.fuenteCuerpo(14));
+        botonCancelar.setFont(TemaFluent.fuenteCuerpo(14));
+        TemaFluent.aplicarEstilo(botonGuardar, TemaFluent.estiloBotonPrimario());
+        TemaFluent.aplicarEstilo(botonCancelar, TemaFluent.estiloBotonSecundario());
+        botonGuardar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        botonCancelar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
     private void agregarCampo(JPanel panel, GridBagConstraints gbc, int fila, String etiqueta,
@@ -104,7 +111,10 @@ public class DialogoAporte extends JDialog {
         gbc.gridy = fila;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        panel.add(new JLabel(etiqueta), gbc);
+        JLabel label = new JLabel(etiqueta);
+        label.setFont(TemaFluent.fuenteCuerpo(12));
+        label.setForeground(TemaFluent.TEXTO_SECUNDARIO);
+        panel.add(label, gbc);
         gbc.gridx = 1;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;

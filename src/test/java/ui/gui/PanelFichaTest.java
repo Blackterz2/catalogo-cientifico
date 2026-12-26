@@ -5,6 +5,7 @@ import model.Cientifico;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JButton;
+import javax.swing.JScrollPane;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
@@ -58,24 +59,24 @@ class PanelFichaTest {
 
         assertTrue(panel.getScrollableTracksViewportWidth());
         assertTrue(panel.getScrollableTracksViewportHeight());
-        assertFalse(botonConTexto(panel, "Ver biografía completa ↗").isVisible());
+        assertFalse(botonConTexto(panel, "Ver biografía completa").isVisible());
     }
 
     @Test
-    void avatarFijoEnOchentaPorOchenta() {
+    void avatarFijoEnSetentaYDosPorSetentaYDos() {
         PanelFicha panel = new PanelFicha(mensaje -> {
         });
 
         List<AvatarTipografico> avatares = buscar(panel, AvatarTipografico.class);
         assertEquals(1, avatares.size());
         AvatarTipografico avatar = avatares.get(0);
-        assertEquals(new Dimension(80, 80), avatar.getPreferredSize());
-        assertEquals(new Dimension(80, 80), avatar.getMinimumSize());
-        assertEquals(new Dimension(80, 80), avatar.getMaximumSize());
+        assertEquals(new Dimension(72, 72), avatar.getPreferredSize());
+        assertEquals(new Dimension(72, 72), avatar.getMinimumSize());
+        assertEquals(new Dimension(72, 72), avatar.getMaximumSize());
     }
 
     @Test
-    void avatarMantieneOchentaPorOchentaAlMostrarElEnlaceDeBiografia() {
+    void avatarMantieneSetentaYDosPorSetentaYDosAlMostrarElEnlaceDeBiografia() {
         PanelFicha panel = new PanelFicha(mensaje -> {
         });
         panel.setCientifico(cientifico("https://es.wikipedia.org/wiki/Marie_Curie"));
@@ -84,15 +85,15 @@ class PanelFichaTest {
         layout(panel);
 
         AvatarTipografico avatar = buscar(panel, AvatarTipografico.class).get(0);
-        assertEquals(80, avatar.getWidth());
-        assertEquals(80, avatar.getHeight());
+        assertEquals(72, avatar.getWidth());
+        assertEquals(72, avatar.getHeight());
     }
 
     @Test
     void conSeleccion_dejaDeTrackearAlturaYSoloMuestraEnlaceSiLaUrlEsValida() {
         PanelFicha panel = new PanelFicha(mensaje -> {
         });
-        JButton enlace = botonConTexto(panel, "Ver biografía completa ↗");
+        JButton enlace = botonConTexto(panel, "Ver biografía completa");
 
         panel.setCientifico(cientifico(null));
         assertFalse(panel.getScrollableTracksViewportHeight());
@@ -101,5 +102,27 @@ class PanelFichaTest {
         panel.setCientifico(cientifico("https://es.wikipedia.org/wiki/Marie_Curie"));
         assertFalse(panel.getScrollableTracksViewportHeight());
         assertTrue(enlace.isVisible());
+    }
+
+    @Test
+    void lineaTiempoMantieneAlturaMinimaEnFichaConPocoAlto() {
+        PanelFicha panel = new PanelFicha(mensaje -> {
+        });
+        panel.setCientifico(cientifico("https://es.wikipedia.org/wiki/Marie_Curie"));
+
+        JScrollPane scroll = new JScrollPane(panel);
+        scroll.setSize(700, 300);
+        layout(scroll);
+
+        List<PanelLineaTiempo> lineas = buscar(panel, PanelLineaTiempo.class);
+        assertEquals(1, lineas.size());
+        PanelLineaTiempo lineaTiempo = lineas.get(0);
+
+        int altoPreferido = lineaTiempo.getPreferredSize().height;
+        assertTrue(altoPreferido > 0);
+        assertEquals(altoPreferido, lineaTiempo.getMinimumSize().height);
+        assertTrue(lineaTiempo.getHeight() >= altoPreferido,
+                "La línea de tiempo se comprimió a " + lineaTiempo.getHeight()
+                        + " px (esperado >= " + altoPreferido + " px)");
     }
 }
