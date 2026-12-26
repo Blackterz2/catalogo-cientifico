@@ -24,10 +24,10 @@ maven.zip
 Thumbs.db
 
 # Application data
-catalogo.json
 *.log
 
 # Backup
+*.tmp
 *~
 *.bak
 

@@ -1,0 +1,526 @@
+[
+  {
+    "id": "6e2c764f-df48-459a-b9bd-551ae01c509e",
+    "nombreCompleto": "Humberto Fernández-Morán",
+    "nacionalidad": "Venezolano",
+    "fechaNacimiento": "1924-02-18",
+    "fechaDefuncion": "1999-03-17",
+    "areaPrincipal": "FISICA",
+    "sintesisBiografica": "Médico y científico venezolano, pionero de la criomicroscopía electrónica. Contribuyó al desarrollo del microscopio electrónico y fundó el Instituto Venezolano de Neurología e Investigaciones Cerebrales (IVNIC).",
+    "aportes": [
+      {
+        "id": "1a85eee0-e0c8-4fff-9379-f924745ac1e1",
+        "titulo": "Bisturí de punta de diamante",
+        "descripcion": "Patentó un bisturí de punta de diamante para realizar cortes ultrafinos de tejidos en microscopía electrónica.",
+        "anio": 1955,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "8e628d12-f6ab-40f2-baeb-38f20750da93",
+        "titulo": "Primer crio-microscopio electrónico",
+        "descripcion": "Construyó el primer crio-microscopio electrónico y el primer crio-portamuestra para observar muestras hidratadas congeladas.",
+        "anio": 1960,
+        "tipo": "INVENTO"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Humberto_Fern%C3%A1ndez-Mor%C3%A1n"
+  },
+  {
+    "id": "396230b5-c5fe-4635-932b-73de41a4614e",
+    "nombreCompleto": "Jacinto Convit",
+    "nacionalidad": "Venezolano",
+    "fechaNacimiento": "1913-09-11",
+    "fechaDefuncion": "2014-05-12",
+    "areaPrincipal": "OTRA",
+    "sintesisBiografica": "Médico y científico venezolano dedicado al estudio y tratamiento de la lepra, la leishmaniasis y otras enfermedades tropicales. Fundó el Instituto Nacional de Dermatología, actual Instituto de Biomedicina, y recibió el Premio Príncipe de Asturias en 1987.",
+    "aportes": [
+      {
+        "id": "93b8ed7e-e8b5-49e4-b6b6-542cf7acbe82",
+        "titulo": "Clasificación histológica de la lepra",
+        "descripcion": "Dirigió el Centro Cooperativo de la OMS para el estudio histológico y la clasificación de la lepra, impulsando criterios estandarizados para su diagnóstico.",
+        "anio": 1971,
+        "tipo": "POSTULADO"
+      },
+      {
+        "id": "6c63a632-b989-41f9-aeca-37a8c9c77c14",
+        "titulo": "Vacuna contra la lepra con BCG",
+        "descripcion": "Incorporó Mycobacterium leprae inactivado a la vacuna BCG para desarrollar una inmunoterapia contra la lepra.",
+        "anio": 1987,
+        "tipo": "INVENTO"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Jacinto_Convit"
+  },
+  {
+    "id": "169addfc-f575-42dc-8b23-a23f3c44e305",
+    "nombreCompleto": "Luis Zambrano",
+    "nacionalidad": "Venezolano",
+    "fechaNacimiento": "1901-05-01",
+    "fechaDefuncion": "1990-08-15",
+    "areaPrincipal": "OTRA",
+    "sintesisBiografica": "Inventor autodidacta venezolano conocido como el máximo exponente de la tecnología popular en el país. Construyó máquinas y generadores destinados a resolver necesidades de las comunidades andinas.",
+    "aportes": [
+      {
+        "id": "dcda391f-7ef9-41d4-ad51-296b684aab79",
+        "titulo": "Trapiches eléctricos para caña de azúcar",
+        "descripcion": "Para 1933 ya había construido tres trapiches eléctricos para moler caña de azúcar en la zona de Bailadores.",
+        "anio": 1933,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "b1db9b3c-0139-4b24-8826-ac4ff60ab6b6",
+        "titulo": "Generador de 600 amperios",
+        "descripcion": "Diseñó y construyó un generador de 600 amperios utilizado como soldador de varillas.",
+        "anio": 1939,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "b7bc33fc-4849-4912-bb15-96633852b18b",
+        "titulo": "Turbina de reacción Turbozán",
+        "descripcion": "Desarrolló una turbina de reacción, conocida como Turbozán o motor criollo, en la que trabajó desde 1950.",
+        "anio": 1950,
+        "tipo": "INVENTO"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Luis_Zambrano_(inventor)"
+  },
+  {
+    "id": "19fe00fe-1888-401b-9ae4-90057a60628f",
+    "nombreCompleto": "César Milstein",
+    "nacionalidad": "Argentino",
+    "fechaNacimiento": "1927-10-08",
+    "fechaDefuncion": "2002-03-24",
+    "areaPrincipal": "BIOLOGIA",
+    "sintesisBiografica": "Químico argentino galardonado con el Premio Nobel de Medicina en 1984 por sus investigaciones sobre los anticuerpos monoclonales. Desarrolló junto a Georges Köhler la técnica del hibridoma.",
+    "aportes": [
+      {
+        "id": "1c45552b-c667-4b24-94ae-5f8edf8cb9d4",
+        "titulo": "Técnica del hibridoma",
+        "descripcion": "Desarrolló junto a Georges Köhler la técnica de fusión de células para obtener hibridomas productores de anticuerpos.",
+        "anio": 1975,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "c8f0fc60-9006-45a7-a94f-a96911af34b4",
+        "titulo": "Producción de anticuerpos monoclonales",
+        "descripcion": "Publicó junto a Georges Köhler el método para producir anticuerpos monoclonales a partir de células híbridas.",
+        "anio": 1975,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/C%C3%A9sar_Milstein"
+  },
+  {
+    "id": "beee0a9a-2a24-444f-a412-67263553f3be",
+    "nombreCompleto": "Alan Turing",
+    "nacionalidad": "Británico",
+    "fechaNacimiento": "1912-06-23",
+    "fechaDefuncion": "1954-06-07",
+    "areaPrincipal": "CIENCIAS_COMPUTACION",
+    "sintesisBiografica": "Matemático y lógico británico, considerado uno de los padres de la ciencia de la computación. Formalizó los conceptos de algoritmo y computación, y contribuyó al descifrado de la máquina Enigma durante la Segunda Guerra Mundial.",
+    "aportes": [
+      {
+        "id": "06dfd754-556c-4549-9c06-5116310df8f5",
+        "titulo": "Máquina de Turing",
+        "descripcion": "Formalizó el concepto de algoritmo y cómputo mediante un modelo abstracto de máquina que manipula símbolos sobre una cinta.",
+        "anio": 1936,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "eeb80824-949b-48fb-9bcc-99340d5606fa",
+        "titulo": "Prueba de Turing",
+        "descripcion": "Propuso un criterio para evaluar si una máquina puede exhibir un comportamiento inteligente equivalente al de un ser humano.",
+        "anio": 1950,
+        "tipo": "POSTULADO"
+      },
+      {
+        "id": "e6001f42-c26a-4add-b1fd-2c8b782fbfe1",
+        "titulo": "Criptoanálisis de la máquina Enigma",
+        "descripcion": "Diseñó la máquina Bombe para descifrar las comunicaciones alemanas cifradas con Enigma.",
+        "anio": 1940,
+        "tipo": "INVENTO"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Alan_Turing"
+  },
+  {
+    "id": "b6b85da4-75dd-4695-8a23-075b731fc12a",
+    "nombreCompleto": "Ada Lovelace",
+    "nacionalidad": "Británica",
+    "fechaNacimiento": "1815-12-10",
+    "fechaDefuncion": "1852-11-27",
+    "areaPrincipal": "MATEMATICAS",
+    "sintesisBiografica": "Matemática y escritora británica que trabajó sobre la máquina analítica de Charles Babbage. Es reconocida por haber publicado el primer algoritmo destinado a ser ejecutado por una máquina.",
+    "aportes": [
+      {
+        "id": "d6ff0b61-9d7f-4a41-8429-cf1e4e1a2813",
+        "titulo": "Algoritmo para la máquina analítica",
+        "descripcion": "Publicó el algoritmo que se considera el primero diseñado para ser procesado por una máquina, orientado al cálculo de los números de Bernoulli.",
+        "anio": 1843,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "04a2e434-f0b3-4814-8189-5cb324e524c1",
+        "titulo": "Notas sobre la máquina analítica",
+        "descripcion": "Tradujo y amplió el artículo de Luigi Federico Menabrea sobre la máquina analítica, añadiendo notas sobre su funcionamiento y aplicaciones.",
+        "anio": 1843,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Ada_Lovelace"
+  },
+  {
+    "id": "2d22638e-a03a-49c9-a33a-3bae30291f0f",
+    "nombreCompleto": "Marie Curie",
+    "nacionalidad": "Polaca nacionalizada francesa",
+    "fechaNacimiento": "1867-11-07",
+    "fechaDefuncion": "1934-07-04",
+    "areaPrincipal": "QUIMICA",
+    "sintesisBiografica": "Física y química polaca nacionalizada francesa, pionera en el estudio de la radiactividad. Fue la primera persona en recibir dos premios Nobel en especialidades distintas, Física y Química.",
+    "aportes": [
+      {
+        "id": "c6ac2977-c048-41c9-bd51-290f7a8d857b",
+        "titulo": "Investigación sobre la radiactividad",
+        "descripcion": "Junto a Pierre Curie demostró que la radiactividad era una propiedad atómica de la materia y aisló el polonio y el radio.",
+        "anio": 1898,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "2e4931bf-f92c-4a86-bc3b-977428f64dc0",
+        "titulo": "Aislamiento del radio metálico",
+        "descripcion": "Aisló radio puro y determinó su peso atómico, consolidando el estudio experimental de los elementos radiactivos.",
+        "anio": 1910,
+        "tipo": "INVENTO"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Marie_Curie"
+  },
+  {
+    "id": "c49232d6-ca2c-4b4c-a9f0-6fd13a98e234",
+    "nombreCompleto": "Albert Einstein",
+    "nacionalidad": "Alemán",
+    "fechaNacimiento": "1879-03-14",
+    "fechaDefuncion": "1955-04-18",
+    "areaPrincipal": "FISICA",
+    "sintesisBiografica": "Físico alemán, nacionalizado suizo y posteriormente estadounidense, una de las figuras centrales de la física del siglo XX. Desarrolló la teoría de la relatividad y explicó el efecto fotoeléctrico.",
+    "aportes": [
+      {
+        "id": "e965e311-932f-4a5a-9aa1-53d4793cc38f",
+        "titulo": "Teoría de la relatividad especial",
+        "descripcion": "Formuló la relatividad especial a partir de la constancia de la velocidad de la luz y la equivalencia entre masa y energía.",
+        "anio": 1905,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "40f0b3b7-502d-4bb3-b108-2abe6f87955e",
+        "titulo": "Explicación del efecto fotoeléctrico",
+        "descripcion": "Explicó el efecto fotoeléctrico mediante la hipótesis de los cuantos de luz, aporte por el que recibió el Premio Nobel de Física en 1921.",
+        "anio": 1905,
+        "tipo": "PUBLICACION"
+      },
+      {
+        "id": "3ee0bc69-6b19-427b-acfe-c2cf1bac16ad",
+        "titulo": "Teoría de la relatividad general",
+        "descripcion": "Formuló la relatividad general, que describe la gravitación como la curvatura del espacio-tiempo.",
+        "anio": 1915,
+        "tipo": "TEORIA"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Albert_Einstein"
+  },
+  {
+    "id": "f41122b8-93e3-4d8b-86e8-bb4198219d80",
+    "nombreCompleto": "Isaac Newton",
+    "nacionalidad": "Inglés",
+    "fechaNacimiento": "1643-01-04",
+    "fechaDefuncion": "1727-03-31",
+    "areaPrincipal": "FISICA",
+    "sintesisBiografica": "Físico y matemático inglés, autor de los Principia, obra en la que estableció las bases de la mecánica clásica. Formuló las leyes del movimiento y la ley de gravitación universal.",
+    "aportes": [
+      {
+        "id": "1f279b08-6674-443d-a21a-ac89ae46fdbc",
+        "titulo": "Leyes del movimiento",
+        "descripcion": "Formuló los tres principios de la mecánica clásica que relacionan fuerza, masa y aceleración.",
+        "anio": 1687,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "5d8b930a-35e1-4b5d-8eda-17568a17d179",
+        "titulo": "Ley de gravitación universal",
+        "descripcion": "Estableció que la fuerza de atracción entre dos cuerpos depende de sus masas y del inverso del cuadrado de su distancia.",
+        "anio": 1687,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "d10fb129-33f5-41bc-85aa-910a435ce2f1",
+        "titulo": "Philosophiæ naturalis principia mathematica",
+        "descripcion": "Publicó los Principia, obra fundamental donde expuso sus leyes del movimiento y la gravitación universal.",
+        "anio": 1687,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Isaac_Newton"
+  },
+  {
+    "id": "4f22e6f3-7616-40ad-847e-db14d3813165",
+    "nombreCompleto": "Rosalind Franklin",
+    "nacionalidad": "Británica",
+    "fechaNacimiento": "1920-07-25",
+    "fechaDefuncion": "1958-04-16",
+    "areaPrincipal": "QUIMICA",
+    "sintesisBiografica": "Química y cristalógrafa británica cuyos estudios con rayos X fueron clave para comprender la estructura del ADN. También investigó la estructura del ARN, los virus, el carbón y el grafito.",
+    "aportes": [
+      {
+        "id": "aa4eb958-b32b-44e7-8c0b-2828b1793e6e",
+        "titulo": "Evidencia de la estructura helicoidal del ADN",
+        "descripcion": "Sus fotografías de difracción de rayos X, entre ellas la Fotografía 51, permitieron deducir la forma helicoidal del ADN; sus resultados se publicaron en Nature en 1953.",
+        "anio": 1953,
+        "tipo": "PUBLICACION"
+      },
+      {
+        "id": "ff54fda9-0f9b-47b5-85d0-eeee5f47f8ba",
+        "titulo": "Estructura del virus del mosaico del tabaco",
+        "descripcion": "Determinó la estructura del virus del mosaico del tabaco mediante cristalografía de rayos X.",
+        "anio": 1955,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Rosalind_Franklin"
+  },
+  {
+    "id": "be74ba93-129d-4153-bc87-df9ceb3f78c3",
+    "nombreCompleto": "Nikola Tesla",
+    "nacionalidad": "Serbio nacionalizado estadounidense",
+    "fechaNacimiento": "1856-07-10",
+    "fechaDefuncion": "1943-01-07",
+    "areaPrincipal": "FISICA",
+    "sintesisBiografica": "Inventor e ingeniero serbio nacionalizado estadounidense, pionero del electromagnetismo y de los sistemas de corriente alterna. Sus patentes sobre motores y generadores eléctricos impulsaron la electrificación.",
+    "aportes": [
+      {
+        "id": "a4f2f939-8da5-4073-890e-72e46f2cd618",
+        "titulo": "Motor de inducción de corriente alterna",
+        "descripcion": "Diseñó un motor eléctrico que funciona con corriente alterna mediante inducción electromagnética, base de la electrificación industrial.",
+        "anio": 1888,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "7c2f3096-4ffd-424d-b3b5-9b17e9797570",
+        "titulo": "Bobina de Tesla",
+        "descripcion": "Inventó el transformador resonante conocido como bobina de Tesla, usado para generar altas tensiones de alta frecuencia.",
+        "anio": 1891,
+        "tipo": "INVENTO"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Nikola_Tesla"
+  },
+  {
+    "id": "f2691896-b525-4e51-a89b-7b2a2fba2c6d",
+    "nombreCompleto": "Grace Hopper",
+    "nacionalidad": "Estadounidense",
+    "fechaNacimiento": "1906-12-09",
+    "fechaDefuncion": "1992-01-01",
+    "areaPrincipal": "CIENCIAS_COMPUTACION",
+    "sintesisBiografica": "Científica de la computación y contraalmirante estadounidense, pionera en el desarrollo de compiladores y lenguajes de programación. Participó en el diseño de COBOL y en la estandarización de aplicaciones portables.",
+    "aportes": [
+      {
+        "id": "750d31de-ab32-4afa-a163-62e832d207d8",
+        "titulo": "Compilador A-0",
+        "descripcion": "Desarrolló el compilador A-0, uno de los primeros programas capaces de traducir código simbólico a instrucciones de máquina.",
+        "anio": 1952,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "8d1f742c-1495-49a8-955c-6413ea4f0720",
+        "titulo": "Lenguaje FLOW-MATIC",
+        "descripcion": "Creó el lenguaje FLOW-MATIC, precursor del procesamiento de datos en lenguaje natural que influyó en el diseño de COBOL.",
+        "anio": 1957,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "4fc798c4-fbde-43f1-8c75-ac3f015a90ff",
+        "titulo": "Lenguaje COBOL",
+        "descripcion": "Contribuyó al desarrollo y a la estandarización del lenguaje COBOL para aplicaciones comerciales.",
+        "anio": 1959,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Grace_Murray_Hopper"
+  },
+  {
+    "id": "b8951506-34b0-45e9-9bcb-38ff3642d0bf",
+    "nombreCompleto": "Charles Darwin",
+    "nacionalidad": "Británico",
+    "fechaNacimiento": "1809-02-12",
+    "fechaDefuncion": "1882-04-19",
+    "areaPrincipal": "BIOLOGIA",
+    "sintesisBiografica": "Naturalista británico, uno de los científicos más influyentes de la historia. Formuló la teoría de la evolución biológica por selección natural tras sus observaciones en el viaje del HMS Beagle.",
+    "aportes": [
+      {
+        "id": "79dddf87-85a0-4a5e-abe6-09e090605637",
+        "titulo": "Teoría de la evolución por selección natural",
+        "descripcion": "Propuso que las especies cambian a través del tiempo mediante la selección natural de las variaciones hereditarias.",
+        "anio": 1859,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "9acee380-a885-417f-87e4-8400be22067d",
+        "titulo": "El origen de las especies",
+        "descripcion": "Publicó su obra principal, en la que reunió numerosas evidencias de la evolución biológica.",
+        "anio": 1859,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Charles_Darwin"
+  },
+  {
+    "id": "a0f7f0b1-1844-4a4d-ae62-6c1fd7140c26",
+    "nombreCompleto": "Katherine Johnson",
+    "nacionalidad": "Estadounidense",
+    "fechaNacimiento": "1918-08-26",
+    "fechaDefuncion": "2020-02-24",
+    "areaPrincipal": "MATEMATICAS",
+    "sintesisBiografica": "Matemática y científica espacial estadounidense que calculó trayectorias orbitales para la NASA. Su trabajo fue esencial para los primeros vuelos tripulados del Proyecto Mercury y para la misión Apolo 11.",
+    "aportes": [
+      {
+        "id": "8a214fe5-0e0b-46f1-9395-710fab003fb7",
+        "titulo": "Cálculo de la trayectoria del Freedom 7",
+        "descripcion": "Calculó la trayectoria del vuelo de Alan Shepard en 1961 y verificó los datos que confirmaron el aterrizaje de la cápsula.",
+        "anio": 1961,
+        "tipo": "PUBLICACION"
+      },
+      {
+        "id": "83496b93-916e-4a03-9c99-3f04720122c1",
+        "titulo": "Verificación de cálculos de la misión Apolo 11",
+        "descripcion": "Participó en los cálculos y verificaciones de las trayectorias de encuentro entre el módulo lunar y el módulo de mando en 1969.",
+        "anio": 1969,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Katherine_Johnson"
+  },
+  {
+    "id": "cf42051d-41d7-407c-8502-d404b9a16c94",
+    "nombreCompleto": "Galileo Galilei",
+    "nacionalidad": "Italiano",
+    "fechaNacimiento": "1564-02-15",
+    "fechaDefuncion": "1642-01-08",
+    "areaPrincipal": "FISICA",
+    "sintesisBiografica": "Astrónomo, físico y matemático italiano, figura clave de la revolución científica. Mejoró el telescopio y realizó observaciones que apoyaron el modelo heliocéntrico.",
+    "aportes": [
+      {
+        "id": "b7c77537-2cdd-42b1-b155-b92b964ddf49",
+        "titulo": "Mejora del telescopio",
+        "descripcion": "Construyó telescopios con aumentos que le permitieron observar las lunas de Júpiter, las fases de Venus y las montañas de la Luna.",
+        "anio": 1609,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "6238b1ef-51d2-49a9-9f6f-1d7aa9d8a699",
+        "titulo": "Leyes del movimiento de caída libre",
+        "descripcion": "Formuló que todos los cuerpos caen con la misma aceleración independientemente de su masa, en ausencia de resistencia del aire.",
+        "anio": 1638,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "5bf4c521-9bef-4f69-87c9-7f7aa3f5aa37",
+        "titulo": "Sidereus Nuncius",
+        "descripcion": "Publicó el Sidereus Nuncius, donde presentó sus observaciones astronómicas realizadas con el telescopio.",
+        "anio": 1610,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Galileo_Galilei"
+  },
+  {
+    "id": "fcdc64e5-ec49-4779-8879-4954680503db",
+    "nombreCompleto": "Alexander Fleming",
+    "nacionalidad": "Británico",
+    "fechaNacimiento": "1881-08-06",
+    "fechaDefuncion": "1955-03-11",
+    "areaPrincipal": "BIOLOGIA",
+    "sintesisBiografica": "Médico y bacteriólogo británico, reconocido por el descubrimiento de la penicilina. Recibió el Premio Nobel de Medicina en 1945 por su contribución a la antibioticoterapia.",
+    "aportes": [
+      {
+        "id": "c95a08e1-d28f-4109-b26c-bb9cf1ff9ccd",
+        "titulo": "Descubrimiento de la lisozima",
+        "descripcion": "Descubrió la lisozima, enzima antibacteriana presente en las lágrimas y otras secreciones corporales.",
+        "anio": 1922,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "c2f03496-991f-4aaf-9d7b-dcec3484e507",
+        "titulo": "Descubrimiento de la penicilina",
+        "descripcion": "Observó que el hongo Penicillium notatum producía una sustancia capaz de inhibir el crecimiento de bacterias.",
+        "anio": 1928,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "9a578812-9eed-466f-87ff-fa5c2bd9252d",
+        "titulo": "Publicación sobre la penicilina",
+        "descripcion": "Publicó los resultados de sus observaciones sobre la acción antibacteriana de la penicilina.",
+        "anio": 1929,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Alexander_Fleming"
+  },
+  {
+    "id": "75244435-ec9c-4a0c-90c0-6e20ea451eef",
+    "nombreCompleto": "Santiago Ramón y Cajal",
+    "nacionalidad": "Español",
+    "fechaNacimiento": "1852-05-01",
+    "fechaDefuncion": "1934-10-17",
+    "areaPrincipal": "BIOLOGIA",
+    "sintesisBiografica": "Médico español especializado en histología y anatomía patológica, considerado el padre de la neurociencia moderna. Formuló la doctrina de la neurona y compartió el Premio Nobel de Medicina en 1906.",
+    "aportes": [
+      {
+        "id": "f5813690-46c6-485d-84f4-334584bedf49",
+        "titulo": "Ley de la polarización dinámica",
+        "descripcion": "Propuso que el impulso nervioso se transmite de forma unidireccional desde las dendritas hacia el axón en las neuronas.",
+        "anio": 1891,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "3c192698-7418-4f2b-8063-3d210fa461f7",
+        "titulo": "Doctrina de la neurona",
+        "descripcion": "Demostró que el tejido nervioso está formado por células individuales que se comunican mediante contactos especializados.",
+        "anio": 1894,
+        "tipo": "TEORIA"
+      },
+      {
+        "id": "e54a8161-02c0-4c4d-93c4-a59c2b09b72f",
+        "titulo": "Histología del sistema nervioso del hombre y de los vertebrados",
+        "descripcion": "Comenzó la publicación de su obra magna sobre la histología del sistema nervioso, editada entre 1899 y 1904.",
+        "anio": 1899,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Santiago_Ram%C3%B3n_y_Cajal"
+  },
+  {
+    "id": "fbfe8b6e-37aa-41f9-b0e4-8f5d5067800b",
+    "nombreCompleto": "Andrés Manuel del Río",
+    "nacionalidad": "Español naturalizado mexicano",
+    "fechaNacimiento": "1764-11-10",
+    "fechaDefuncion": "1849-03-23",
+    "areaPrincipal": "QUIMICA",
+    "sintesisBiografica": "Naturalista, químico y mineralogista español naturalizado mexicano, catedrático del Real Seminario de Minería de la Nueva España. Es conocido por el descubrimiento del elemento químico vanadio, que denominó eritronio.",
+    "aportes": [
+      {
+        "id": "8062bb2d-767b-422d-89be-922c875ac9d0",
+        "titulo": "Descubrimiento del vanadio (eritronio)",
+        "descripcion": "Al examinar minerales de Zimapán en 1801, identificó un nuevo elemento metálico al que llamó pancromio y luego eritronio, hoy conocido como vanadio.",
+        "anio": 1801,
+        "tipo": "INVENTO"
+      },
+      {
+        "id": "e880341d-059e-4a63-9cc7-3758a034749c",
+        "titulo": "Elementos de Orictognosia",
+        "descripcion": "Publicó los Elementos de Orictognosia, obra sobre el conocimiento de los fósiles y minerales basada en los principios de Abraham Gottlob Werner.",
+        "anio": 1795,
+        "tipo": "PUBLICACION"
+      }
+    ],
+    "urlReferencia": "https://es.wikipedia.org/wiki/Andr%C3%A9s_Manuel_del_R%C3%ADo"
+  }
+]
