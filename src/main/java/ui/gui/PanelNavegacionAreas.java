@@ -69,31 +69,41 @@ public class PanelNavegacionAreas extends JPanel {
         private BotonArea(String texto) {
             super(texto);
             setOpaque(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setRolloverEnabled(false);
             setHorizontalAlignment(SwingConstants.LEFT);
             setBorder(new EmptyBorder(0, 12, 0, 12));
             setFont(TemaFluent.fuenteCuerpo(14));
             setForeground(TemaFluent.TEXTO_PRIMARIO);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setRolloverEnabled(true);
             setAlignmentX(Component.LEFT_ALIGNMENT);
             setPreferredSize(new Dimension(TemaFluent.ANCHO_NAVEGACION - 20, 36));
             setMinimumSize(new Dimension(0, 36));
             setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-            TemaFluent.aplicarEstilo(this, TemaFluent.estiloNavegacion());
         }
 
         @Override
         protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            if (!isSelected()) {
-                return;
-            }
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(TemaFluent.ACENTO);
-            int altoBarra = 16;
-            int y = Math.max(0, (getHeight() - altoBarra) / 2);
-            g2.fillRoundRect(0, y, 3, altoBarra, 2, 2);
+            if (isSelected()) {
+                g2.setColor(TemaFluent.CAPA_BOTON);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1,
+                        TemaFluent.RADIO_CONTROL, TemaFluent.RADIO_CONTROL);
+            }
+            g2.setFont(getFont());
+            g2.setColor(TemaFluent.TEXTO_PRIMARIO);
+            java.awt.FontMetrics fm = g2.getFontMetrics();
+            int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+            g2.drawString(getText(), getInsets().left, y);
+            if (isSelected()) {
+                g2.setColor(TemaFluent.ACENTO);
+                int altoBarra = 16;
+                int barraY = Math.max(0, (getHeight() - altoBarra) / 2);
+                g2.fillRoundRect(0, barraY, 3, altoBarra, 2, 2);
+            }
             g2.dispose();
         }
     }

@@ -30,6 +30,8 @@ import java.awt.Insets;
 import java.awt.LayoutManager;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.function.Consumer;
@@ -76,7 +78,23 @@ public class PanelFicha extends JPanel implements Scrollable {
         construirTarjetaFicha();
         add(vistaVacia, CARD_VACIO);
         add(tarjetaFicha, CARD_FICHA);
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                refrescarDisposicion();
+            }
+        });
         setCientifico(null);
+    }
+
+    /**
+     * Recalcula y repinta la ficha tras cambios de rol o de tamaño de la
+     * ventana, para que las secciones conserven su altura y la ficha haga
+     * scroll en lugar de comprimirse.
+     */
+    public void refrescarDisposicion() {
+        revalidate();
+        repaint();
     }
 
     private JPanel crearVistaVacia() {

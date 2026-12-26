@@ -458,6 +458,7 @@ public class VentanaPrincipal extends JFrame {
             filaAccionesAdmin.setVisible(esAdmin);
         }
         botonAccesoAdmin.setText(esAdmin ? "Cerrar sesión" : "Acceso admin");
+        panelFicha.refrescarDisposicion();
         revalidate();
         repaint();
     }

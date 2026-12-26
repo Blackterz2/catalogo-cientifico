@@ -14,6 +14,7 @@ import java.awt.Insets;
 public class TextoEnvuelto extends JTextArea {
 
     private int anchoPreferido;
+    private boolean calculandoPreferido;
 
     public TextoEnvuelto() {
         configurar();
@@ -54,15 +55,41 @@ public class TextoEnvuelto extends JTextArea {
 
     @Override
     public Dimension getPreferredSize() {
-        int ancho = anchoPreferido > 0 ? anchoPreferido : anchoDisponible();
-        if (ancho > 0) {
-            setSize(ancho, Short.MAX_VALUE);
+        int ancho = anchoParaTexto();
+        if (ancho > 0 && getWidth() != ancho) {
+            boolean anterior = calculandoPreferido;
+            calculandoPreferido = true;
+            try {
+                setSize(ancho, Short.MAX_VALUE);
+            } finally {
+                calculandoPreferido = anterior;
+            }
         }
         Dimension preferida = super.getPreferredSize();
         if (ancho > 0) {
             return new Dimension(Math.min(preferida.width, ancho), preferida.height);
         }
         return preferida;
+    }
+
+    @Override
+    public void setBounds(int x, int y, int width, int height) {
+        int anchoAnterior = getWidth();
+        super.setBounds(x, y, width, height);
+        if (!calculandoPreferido && width > 0 && width != anchoAnterior) {
+            revalidate();
+            repaint();
+        }
+    }
+
+    private int anchoParaTexto() {
+        if (anchoPreferido > 0) {
+            return anchoPreferido;
+        }
+        if (getWidth() > 0) {
+            return getWidth();
+        }
+        return anchoDisponible();
     }
 
     @Override

@@ -35,6 +35,11 @@ public class PanelLineaTiempo extends JComponent {
     }
 
     @Override
+    public Dimension getMinimumSize() {
+        return new Dimension(0, getPreferredSize().height);
+    }
+
+    @Override
     public String getToolTipText(MouseEvent evento) {
         int indice = indiceNodoEn(evento.getX());
         if (indice < 0) {

@@ -14,6 +14,8 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.RenderingHints;
 
 /**
@@ -36,7 +38,10 @@ public class TarjetaCientificoRenderer extends JPanel implements ListCellRendere
         setBorder(new EmptyBorder(0, 12, 0, 12));
         setOpaque(false);
 
-        add(avatar, BorderLayout.WEST);
+        JPanel contenedorAvatar = new JPanel(new GridBagLayout());
+        contenedorAvatar.setOpaque(false);
+        contenedorAvatar.add(avatar, new GridBagConstraints());
+        add(contenedorAvatar, BorderLayout.WEST);
 
         JPanel textos = new JPanel();
         textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
